@@ -1,0 +1,306 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model SystemSettings {
+  id               Int      @id @default(1)
+  isMultiVendor    Boolean  @default(true)
+  siteName         String   @default("My Shop")
+  isCodActive      Boolean  @default(true)
+  isRazorpayActive Boolean  @default(false)
+  razorpayKeyId    String?
+  razorpayKeySecret String?
+  welcomeSlidesJson String?   @db.Text
+  logoUrl           String?
+  
+  // Dynamic pricing charges settings
+  minOrderValue      Float    @default(150.0)
+  minFreeDeliveryValue Float  @default(500.0)
+  deliveryCharge     Float    @default(40.0)
+  platformFee        Float    @default(2.0)
+  nightCharge        Float    @default(15.0)
+  multiStoreDeliveryCharge Float @default(30.0)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Coupon {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  discountPct   Int      @default(0)
+  discountType  String   @default("PERCENT") // "PERCENT" | "FLAT" | "DELIVERY"
+  discountValue Float    @default(0)
+  minCartValue  Float    @default(0)
+  description   String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  VENDOR
+  CUSTOMER
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  role          Role     @default(CUSTOMER)
+  phone         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  vendor        Vendor?
+  orders        Order[]
+  reviews       Review[]
+  addresses     UserAddress[]
+}
+
+model UserAddress {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @default("Home") // Home, Work, Other
+  name      String
+  phone     String
+  address   String
+  city      String
+  pincode   String
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OtpVerification {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String
+  type      String   @default("GENERAL") // e.g. "VENDOR_REGISTER"
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+model Vendor {
+  id             Int          @id @default(autoincrement())
+  userId         Int          @unique
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeName      String       @unique
+  description    String?      @db.Text
+  logo           String?
+  banner         String?
+  status         VendorStatus @default(PENDING)
+  commissionRate Decimal      @default(10.00) @db.Decimal(5, 2)
+  bankDetails    String?      @db.Text
+  taxId          String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  products       Product[]
+  orderItems     OrderItem[]
+  payoutRequests PayoutRequest[]
+}
+
+model Category {
+  id            Int        @id @default(autoincrement())
+  name          String     @unique
+  slug          String     @unique
+  description   String?    @db.Text
+  image         String?    // Cloudinary URL
+  parentId      Int?       // Nullable for top-level categories
+  parent        Category?  @relation("CategoryToSub", fields: [parentId], references: [id], onDelete: Cascade)
+  subCategories Category[] @relation("CategoryToSub")
+  createdAt     DateTime   @updatedAt
+  updatedAt     DateTime   @updatedAt
+
+  products      Product[]
+}
+
+model Brand {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  slug      String    @unique
+  image     String?   // Cloudinary URL
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products  Product[]
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  title     String?
+  subtitle  String?
+  image     String   // Cloudinary URL
+  link      String?  @default("#")
+  isActive  Boolean  @default(true)
+  type      String   @default("HERO") // HERO or PROMO
+  bgGradient String  @default("from-[#007e6f] to-[#005a4e]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+}
+
+model Product {
+  id             Int           @id @default(autoincrement())
+  vendorId       Int?          // Nullable for Single-Vendor (Admin's product)
+  vendor         Vendor?       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  categoryId     Int
+  category       Category      @relation(fields: [categoryId], references: [id])
+  brandId        Int?          // Link to Brand Model
+  brand          Brand?        @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  name           String
+  slug           String        @unique
+  description    String?       @db.Text
+  price          Decimal       @db.Decimal(10, 2)
+  comparePrice   Decimal?      @db.Decimal(10, 2)
+  sku            String        @unique
+  stock          Int           @default(0)
+  images         String        @db.Text // Store as comma-separated or JSON string
+  variants       String?       @db.Text // Store sizes/prices variant matrix as JSON string
+  attributes     String?       @db.Text // Store dynamic specifications (e.g. Spice: Medium) as JSON string
+  offerText      String?       // Custom vendor offer/deal badge (e.g. "Buy 1 Get 1 Free")
+  status         ProductStatus @default(DRAFT)
+  
+  // New Enterprise eCommerce Fields
+  discountPct    Int?          // Discount Percentage
+  isFlashSale    Boolean       @default(false)
+  flashSaleStart DateTime?
+  flashSaleEnd   DateTime?
+  couponEligible Boolean       @default(true)
+  
+  minOrderQty    Int           @default(1)
+  maxOrderQty    Int?          
+  visibility     String        @default("PUBLISHED") // "DRAFT" | "PUBLISHED" | "PRIVATE" | "HIDDEN"
+  
+  isFeatured     Boolean       @default(false)
+  isTrending     Boolean       @default(false)
+  isNewArrival   Boolean       @default(false)
+  isBestSeller   Boolean       @default(false)
+  
+  commissionRate Decimal?      @db.Decimal(5, 2) // Override Vendor default commission
+  vendorSku      String?
+  vendorNotes    String?       @db.Text
+  purchasePrice  Decimal?      @db.Decimal(10, 2)
+  supplierName   String?
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  orderItems     OrderItem[]
+  reviews        Review[]
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  customerId      Int
+  customer        User        @relation(fields: [customerId], references: [id])
+  totalAmount     Decimal     @db.Decimal(10, 2)
+  shippingAddress String      @db.Text
+  status          OrderStatus @default(PENDING)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  items           OrderItem[]
+  transaction     Transaction?
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  orderId    Int
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id])
+  vendorId   Int?     // Nullable if Admin product
+  vendor     Vendor?  @relation(fields: [vendorId], references: [id])
+  quantity   Int
+  price      Decimal  @db.Decimal(10, 2)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model Transaction {
+  id            Int               @id @default(autoincrement())
+  orderId       Int               @unique
+  order         Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  paymentId     String?           // Payment gateway ref
+  amount        Decimal           @db.Decimal(10, 2)
+  status        TransactionStatus @default(PENDING)
+  method        String
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model PayoutRequest {
+  id              Int          @id @default(autoincrement())
+  vendorId        Int
+  vendor          Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  amount          Decimal      @db.Decimal(10, 2)
+  status          PayoutStatus @default(PENDING)
+  referenceNumber String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId Int
+  customer   User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  rating     Int      // 1 to 5 stars
+  comment    String?  @db.Text
+  imageUrl   String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
