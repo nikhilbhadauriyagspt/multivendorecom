@@ -49,6 +49,7 @@ enum Role {
   ADMIN
   VENDOR
   CUSTOMER
+  DELIVERY_BOY
 }
 
 model User {
@@ -62,9 +63,29 @@ model User {
   updatedAt     DateTime @updatedAt
 
   vendor        Vendor?
+  deliveryProfile DeliveryProfile?
   orders        Order[]
+  deliveryOrders Order[]   @relation("DeliveryBoyOrders")
   reviews       Review[]
   addresses     UserAddress[]
+}
+
+enum DeliveryStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+model DeliveryProfile {
+  id            Int            @id @default(autoincrement())
+  userId        Int            @unique
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleNumber String?
+  licenseNumber String?
+  status        DeliveryStatus @default(PENDING)
+  isActive      Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 model UserAddress {
@@ -236,6 +257,8 @@ model Order {
   totalAmount     Decimal     @db.Decimal(10, 2)
   shippingAddress String      @db.Text
   status          OrderStatus @default(PENDING)
+  deliveryBoyId   Int?
+  deliveryBoy     User?       @relation("DeliveryBoyOrders", fields: [deliveryBoyId], references: [id], onDelete: SetNull)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 

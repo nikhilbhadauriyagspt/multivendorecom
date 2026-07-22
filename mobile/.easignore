@@ -1,0 +1,14 @@
+# Ignore dependencies
+node_modules/
+
+# Ignore Expo build/dev caches
+.expo/
+dist/
+web-build/
+
+# Ignore generated native folders
+/ios
+/android
+
+# Ignore typescript build info
+*.tsbuildinfo

@@ -42,7 +42,7 @@ export default function VendorSidebarNav() {
 
       {/* Orders Link */}
       <a
-        href="#"
+        href="/vendor/dashboard/orders"
         className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-semibold transition-all duration-200 ${
           isOrdersActive
             ? "bg-indigo-50 text-indigo-600 font-bold"

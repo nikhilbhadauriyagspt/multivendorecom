@@ -17,6 +17,7 @@ interface HeaderProps {
   session: {
     name: string;
     email: string;
+    role?: string;
   };
   initialNotifications?: NotificationItem[];
 }
@@ -30,72 +31,11 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
   // Real-time simulated toasts
   const [toasts, setToasts] = useState<{ id: string; title: string; message: string; type: "order" | "stock" | "vendor" }[]>([]);
 
+
   // Sync props with state if props update
   useEffect(() => {
     setNotifications(initialNotifications);
   }, [initialNotifications]);
-
-  // Background real-time simulator interval
-  useEffect(() => {
-    const mockEvents = [
-      {
-        title: "🔔 New Order Placed!",
-        message: "Order #ORD-10142 placed by Amit Kumar! Total: ₹840.00",
-        type: "order" as const
-      },
-      {
-        title: "⚠️ Low Stock Alert!",
-        message: "'Fresh Organic Paneer' stock is down to 3 items left.",
-        type: "stock" as const
-      },
-      {
-        title: "🏪 Merchant Registry Request!",
-        message: "'Nutan Bakers' has requested store verification approval.",
-        type: "vendor" as const
-      },
-      {
-        title: "🔔 New Order Placed!",
-        message: "Order #ORD-10143 placed by Kavita Sharma! Total: ₹1,250.00",
-        type: "order" as const
-      },
-      {
-        title: "⚠️ Low Stock Alert!",
-        message: "'Full Cream Milk 1L' stock is down to 2 items left.",
-        type: "stock" as const
-      }
-    ];
-
-    const timer = setInterval(() => {
-      const randomEvent = mockEvents[Math.floor(Math.random() * mockEvents.length)];
-      const toastId = Date.now().toString();
-      
-      const newToast = {
-        id: toastId,
-        title: randomEvent.title,
-        message: randomEvent.message,
-        type: randomEvent.type
-      };
-
-      setToasts(prev => [...prev, newToast]);
-
-      const newNotifItem: NotificationItem = {
-        id: Date.now(),
-        title: randomEvent.title,
-        message: randomEvent.message,
-        type: randomEvent.type === "order" ? "ORDER" : randomEvent.type === "stock" ? "STOCK" : "VENDOR_REGISTER",
-        isRead: false,
-        createdAt: new Date().toISOString()
-      };
-      setNotifications(prev => [newNotifItem, ...prev]);
-
-      setTimeout(() => {
-        setToasts(prev => prev.filter(t => t.id !== toastId));
-      }, 6000);
-
-    }, 25000); // Trigger every 25 seconds for premium live effect
-
-    return () => clearInterval(timer);
-  }, []);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -195,10 +135,19 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
                       ? "text-indigo-600 bg-indigo-50" 
                       : "text-amber-600 bg-amber-50";
 
+                    const href = notif.type === "ORDER" 
+                      ? (session?.role === "ADMIN" ? "/admin/orders" : "/vendor/dashboard/orders")
+                      : notif.type === "VENDOR_REGISTER"
+                      ? "/admin/vendors"
+                      : notif.type === "STOCK"
+                      ? (session?.role === "ADMIN" ? "/admin/products" : "/vendor/dashboard/products")
+                      : "#";
+
                     return (
-                      <div
+                      <a
                         key={notif.id}
-                        className={`p-3 2xl:p-4 flex gap-2.5 2xl:gap-3 items-start hover:bg-slate-50/50 transition relative group ${
+                        href={href}
+                        className={`p-3 2xl:p-4 flex gap-2.5 2xl:gap-3 items-start hover:bg-slate-50/50 transition relative group cursor-pointer ${
                           !notif.isRead ? "bg-slate-50/15" : "opacity-60"
                         }`}
                       >
@@ -215,7 +164,7 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
                           <p className="text-[10px] 2xl:text-xs text-slate-400 leading-normal">{notif.message}</p>
                           <span className="text-[9px] 2xl:text-[10px] text-slate-400 block mt-1">{formatTime(notif.createdAt)}</span>
                         </div>
-                      </div>
+                      </a>
                     );
                   })
                 ) : (

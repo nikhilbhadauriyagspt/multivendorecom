@@ -141,6 +141,12 @@ export async function getAllOrders() {
             email: true,
           },
         },
+        deliveryBoy: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         items: {
           include: {
             product: {
@@ -167,6 +173,8 @@ export async function getAllOrders() {
       createdAt: o.createdAt.toISOString(),
       customerName: o.customer.name,
       customerEmail: o.customer.email,
+      deliveryBoyId: o.deliveryBoy ? o.deliveryBoy.id : null,
+      deliveryBoyName: o.deliveryBoy ? o.deliveryBoy.name : null,
       items: o.items.map(item => ({
         id: item.id,
         productId: item.productId,
@@ -375,3 +383,198 @@ export async function createRazorpayOrderAction(amount: number) {
     return { error: err.message || "Failed to create payment order." };
   }
 }
+
+export async function getVendorOrders(userId: number) {
+  try {
+    const vendor = await db.vendor.findUnique({
+      where: { userId },
+    });
+    if (!vendor) return [];
+
+    const orders = await db.order.findMany({
+      where: {
+        items: {
+          some: { vendorId: vendor.id }
+        }
+      },
+      include: {
+        customer: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+        items: {
+          where: { vendorId: vendor.id },
+          include: {
+            product: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return orders.map(o => ({
+      id: o.id,
+      totalAmount: o.items.reduce((sum, item) => sum + parseFloat(item.price.toString()) * item.quantity, 0).toString(),
+      shippingAddress: o.shippingAddress,
+      status: o.status as OrderStatus,
+      createdAt: o.createdAt.toISOString(),
+      customerName: o.customer.name,
+      customerEmail: o.customer.email,
+      items: o.items.map(item => ({
+        id: item.id,
+        productId: item.productId,
+        quantity: item.quantity,
+        price: item.price.toString(),
+        productName: item.product.name,
+        vendorName: vendor.storeName,
+      })),
+    }));
+  } catch (err) {
+    console.error("Error fetching vendor orders:", err);
+    return [];
+  }
+}
+
+export async function getVendorDashboardStatsAction(userId: number) {
+  try {
+    const vendor = await db.vendor.findUnique({
+      where: { userId },
+    });
+    if (!vendor) {
+      return { error: "Vendor profile not found." };
+    }
+
+    // 1. Get listed products count
+    const productsCount = await db.product.count({
+      where: { vendorId: vendor.id },
+    });
+    const inactiveProductsCount = await db.product.count({
+      where: { vendorId: vendor.id, status: 'DRAFT' },
+    });
+
+    // 2. Get all order items belonging to this vendor
+    const orderItems = await db.orderItem.findMany({
+      where: { vendorId: vendor.id },
+      include: {
+        order: true,
+        product: {
+          select: {
+            commissionRate: true,
+          }
+        }
+      }
+    });
+
+    // Calculate totals
+    const uniqueOrderIds = new Set(orderItems.map(item => item.orderId));
+    const totalOrders = uniqueOrderIds.size;
+
+    const processingOrders = new Set(
+      orderItems
+        .filter(item => item.order.status === 'PENDING' || item.order.status === 'PAID' || item.order.status === 'SHIPPED')
+        .map(item => item.orderId)
+    ).size;
+
+    let netEarnings = 0;
+    const vendorCommissionDefault = parseFloat(vendor.commissionRate.toString()) || 10.0;
+
+    for (const item of orderItems) {
+      if (item.order.status === 'PAID' || item.order.status === 'DELIVERED' || item.order.status === 'SHIPPED') {
+        const itemTotal = parseFloat(item.price.toString()) * item.quantity;
+        const commissionRate = item.product.commissionRate 
+          ? parseFloat(item.product.commissionRate.toString()) 
+          : vendorCommissionDefault;
+        const commissionAmount = (itemTotal * commissionRate) / 100;
+        netEarnings += (itemTotal - commissionAmount);
+      }
+    }
+
+    // 3. Fetch 5 recent orders
+    const recentOrdersRaw = await db.order.findMany({
+      where: {
+        items: {
+          some: { vendorId: vendor.id }
+        }
+      },
+      include: {
+        customer: {
+          select: {
+            name: true,
+            email: true,
+          }
+        },
+        items: {
+          where: { vendorId: vendor.id },
+          include: {
+            product: {
+              select: {
+                name: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 5
+    });
+
+    const recentOrders = recentOrdersRaw.map(o => ({
+      id: o.id,
+      totalAmount: o.items.reduce((sum, item) => sum + parseFloat(item.price.toString()) * item.quantity, 0).toFixed(2),
+      status: o.status as OrderStatus,
+      createdAt: o.createdAt.toISOString(),
+      customerName: o.customer.name,
+      customerEmail: o.customer.email,
+      items: o.items.map(item => ({
+        id: item.id,
+        productName: item.product.name,
+        quantity: item.quantity,
+        price: item.price.toString()
+      }))
+    }));
+
+    return {
+      success: true,
+      stats: {
+        netEarnings: netEarnings.toFixed(2),
+        totalOrders,
+        processingOrders,
+        productsCount,
+        inactiveProductsCount,
+        commissionRate: vendorCommissionDefault
+      },
+      recentOrders
+    };
+
+  } catch (err: any) {
+    console.error("Error fetching vendor stats:", err);
+    return { error: err.message || "Failed to fetch stats." };
+  }
+}
+
+export async function assignDeliveryBoyAction(orderId: number, deliveryBoyId: number) {
+  try {
+    await db.order.update({
+      where: { id: orderId },
+      data: {
+        deliveryBoyId,
+        status: "SHIPPED",
+      },
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/orders");
+    revalidatePath("/my-orders");
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error assigning delivery boy:", err);
+    return { error: err.message || "Failed to assign delivery boy." };
+  }
+}
+

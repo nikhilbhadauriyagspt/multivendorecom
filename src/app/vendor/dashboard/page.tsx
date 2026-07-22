@@ -2,6 +2,7 @@ import React from "react";
 import { getUserSession } from "@/actions/auth";
 import { db } from "@/lib/db";
 import { getVendorProductReviews } from "@/actions/review";
+import { getVendorDashboardStatsAction } from "@/actions/order";
 import { TrendingUp, Package, ShoppingCart, IndianRupee, ArrowUpRight, Star } from "lucide-react";
 
 export const metadata = {
@@ -17,11 +18,30 @@ export default async function VendorDashboardPage() {
     where: { userId: session!.id },
   });
 
+  if (!vendor) {
+    return (
+      <div className="p-8 text-center text-red-500 font-bold font-sans">
+        Vendor profile not found. Please contact support.
+      </div>
+    );
+  }
+
   const reviews = await getVendorProductReviews();
 
   const avgStoreRating = reviews.length > 0
     ? (reviews.reduce((acc: number, r: any) => acc + r.rating, 0) / reviews.length).toFixed(1)
     : "N/A";
+
+  const statsRes = await getVendorDashboardStatsAction(session!.id);
+  const stats = "success" in statsRes && statsRes.success && statsRes.stats ? statsRes.stats : {
+    netEarnings: "0.00",
+    totalOrders: 0,
+    processingOrders: 0,
+    productsCount: 0,
+    inactiveProductsCount: 0,
+    commissionRate: 10.0
+  };
+  const recentOrders = "success" in statsRes && statsRes.success && statsRes.recentOrders ? statsRes.recentOrders : [];
 
   return (
     <div className="p-8 max-w-[1500px] w-full mx-auto space-y-6 font-sans">
@@ -43,8 +63,8 @@ export default async function VendorDashboardPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-xl font-bold text-slate-800">₹0.00</span>
-            <span className="text-[10px] font-bold text-slate-400">After 10% commission</span>
+            <span className="text-xl font-bold text-slate-800">₹{parseFloat(stats.netEarnings).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <span className="text-[10px] font-bold text-slate-400">After {stats.commissionRate}% commission</span>
           </div>
           <p className="text-[9px] text-slate-400 mt-1">Pending bank settlement</p>
         </div>
@@ -58,10 +78,10 @@ export default async function VendorDashboardPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-xl font-bold text-slate-800">0</span>
+            <span className="text-xl font-bold text-slate-800">{stats.totalOrders}</span>
             <span className="text-[10px] text-slate-400 font-medium">orders received</span>
           </div>
-          <p className="text-[9px] text-slate-400 mt-1">0 processing orders</p>
+          <p className="text-[9px] text-slate-400 mt-1">{stats.processingOrders} active processing orders</p>
         </div>
 
         {/* Products Card */}
@@ -73,10 +93,10 @@ export default async function VendorDashboardPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-xl font-bold text-slate-800">0</span>
+            <span className="text-xl font-bold text-slate-800">{stats.productsCount}</span>
             <span className="text-[10px] text-slate-400">items</span>
           </div>
-          <p className="text-[9px] text-slate-400 mt-1">0 inactive items</p>
+          <p className="text-[9px] text-slate-400 mt-1">{stats.inactiveProductsCount} inactive items</p>
         </div>
 
         {/* Conversion Rate Card */}
@@ -110,9 +130,53 @@ export default async function VendorDashboardPage() {
             </div>
           </div>
           
-          <div className="p-8 text-center text-slate-400 text-xs">
-            No orders received yet. Start listing products to get orders!
-          </div>
+          {recentOrders.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50/50 border-b border-slate-150 text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">
+                    <th className="p-4 pl-6">Order ID</th>
+                    <th className="p-4">Customer</th>
+                    <th className="p-4">Subtotal</th>
+                    <th className="p-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                  {recentOrders.map((order: any) => (
+                    <tr key={order.id} className="hover:bg-slate-50/20 transition">
+                      <td className="p-4 pl-6 font-extrabold text-slate-800">
+                        #ORD-{10000 + order.id}
+                      </td>
+                      <td className="p-4">
+                        <div className="leading-tight">
+                          <p className="font-bold text-slate-800">{order.customerName}</p>
+                          <span className="text-[10px] text-slate-400 font-medium">{order.customerEmail}</span>
+                        </div>
+                      </td>
+                      <td className="p-4 font-bold text-slate-800">
+                        ₹{parseFloat(order.totalAmount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                      <td className="p-4">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold border ${
+                          order.status === 'DELIVERED' 
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                            : order.status === 'CANCELLED'
+                            ? 'bg-rose-50 text-rose-700 border-rose-100'
+                            : 'bg-amber-50 text-amber-700 border-amber-100'
+                        }`}>
+                          {order.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="p-8 text-center text-slate-400 text-xs">
+              No orders received yet. Start listing products to get orders!
+            </div>
+          )}
         </div>
 
         {/* Right column: Action list */}

@@ -14,7 +14,8 @@ import {
   Folder,
   ChevronDown,
   Star,
-  ShoppingCart
+  ShoppingCart,
+  Truck
 } from "lucide-react";
 import { adminLogout } from "@/actions/auth";
 
@@ -49,6 +50,7 @@ export default function Sidebar({ session }: SidebarProps) {
     },
     { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
     { name: "Vendors", href: "/admin/vendors", icon: Users },
+    { name: "Delivery Boys", href: "/admin/delivery", icon: Truck },
     { name: "Reviews", href: "/admin/reviews", icon: Star },
     { name: "Payouts", href: "/admin/payouts", icon: CreditCard },
     { name: "Settings", href: "/admin/settings", icon: Settings },

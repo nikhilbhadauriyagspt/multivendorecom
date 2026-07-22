@@ -46,3 +46,6 @@ next-env.d.ts
 nextjs-app.zip
 nextjs-app.tar.gz
 *.png
+
+# Exclude mobile assets from global png ignore
+!mobile/assets/**
