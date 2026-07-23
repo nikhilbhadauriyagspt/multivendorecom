@@ -15,7 +15,8 @@ import {
   ChevronDown,
   Star,
   ShoppingCart,
-  Truck
+  Truck,
+  ShieldAlert
 } from "lucide-react";
 import { adminLogout } from "@/actions/auth";
 
@@ -23,6 +24,7 @@ interface SidebarProps {
   session: {
     name: string;
     email: string;
+    adminRole?: string | null;
   };
 }
 
@@ -33,7 +35,9 @@ export default function Sidebar({ session }: SidebarProps) {
   // Products submenu toggle state
   const [isProductsOpen, setIsProductsOpen] = useState(true);
 
-  const navItems = [
+  const role = session.adminRole || "SUPER_ADMIN";
+
+  const allNavItems = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { 
       name: "Products", 
@@ -52,9 +56,27 @@ export default function Sidebar({ session }: SidebarProps) {
     { name: "Vendors", href: "/admin/vendors", icon: Users },
     { name: "Delivery Boys", href: "/admin/delivery", icon: Truck },
     { name: "Reviews", href: "/admin/reviews", icon: Star },
+    { name: "Disputes", href: "/admin/disputes", icon: ShieldAlert },
     { name: "Payouts", href: "/admin/payouts", icon: CreditCard },
     { name: "Settings", href: "/admin/settings", icon: Settings },
   ];
+
+  // Filter based on adminRole RBAC rule
+  const navItems = allNavItems.filter((item) => {
+    if (role === "SUPER_ADMIN") return true;
+    
+    if (role === "CATALOG_MANAGER") {
+      return ["Dashboard", "Products", "Settings"].includes(item.name);
+    }
+    if (role === "SUPPORT_AGENT") {
+      return ["Dashboard", "Orders", "Reviews", "Disputes", "Settings"].includes(item.name);
+    }
+    if (role === "LOGISTICS_MANAGER") {
+      return ["Dashboard", "Orders", "Delivery Boys", "Settings"].includes(item.name);
+    }
+    
+    return true;
+  });
 
   return (
     <aside 
@@ -80,7 +102,9 @@ export default function Sidebar({ session }: SidebarProps) {
           {!isCollapsed && (
             <div className="overflow-hidden transition-opacity duration-300">
               <h1 className="font-semibold text-slate-800 text-xs 2xl:text-sm tracking-tight leading-tight">Admin Console</h1>
-              <span className="text-[10px] 2xl:text-xs text-slate-400 font-medium">Super Admin Portal</span>
+              <span className="text-[10px] 2xl:text-xs text-slate-400 font-medium capitalize">
+                {role.replace("_", " ").toLowerCase()} Portal
+              </span>
             </div>
           )}
         </div>

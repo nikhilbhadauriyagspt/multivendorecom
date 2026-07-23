@@ -42,6 +42,9 @@ interface PlatformStats {
   totalProducts: number;
   totalGMV: number;
   commission: number;
+  weeklyRevenue: { day: string; sales: number; commission: number; }[];
+  categoryDistribution: { name: string; count: number; }[];
+  topVendors: { storeName: string; sales: number; }[];
 }
 
 interface SystemSettings {
@@ -73,6 +76,48 @@ export default function AdminDashboardView({
   const [bankVerificationState, setBankVerificationState] = useState<"idle" | "loading" | "verified" | "error">("idle");
   const [verifiedGstName, setVerifiedGstName] = useState<string>("");
   const [verifiedBankName, setVerifiedBankName] = useState<string>("");
+
+  const salesData = stats.weeklyRevenue && stats.weeklyRevenue.length > 0
+    ? stats.weeklyRevenue
+    : [
+        { day: "Mon", sales: 0, commission: 0 },
+        { day: "Tue", sales: 0, commission: 0 },
+        { day: "Wed", sales: 0, commission: 0 },
+        { day: "Thu", sales: 0, commission: 0 },
+        { day: "Fri", sales: 0, commission: 0 },
+        { day: "Sat", sales: 0, commission: 0 },
+        { day: "Sun", sales: 0, commission: 0 },
+      ];
+
+  const categoryData = stats.categoryDistribution && stats.categoryDistribution.length > 0
+    ? stats.categoryDistribution.map((c, i) => ({
+        ...c,
+        color: ["#007e6f", "#4f46e5", "#f59e0b", "#10b981"][i % 4]
+      }))
+    : [
+        { name: "No Products Yet", count: 1, color: "#cbd5e1" }
+      ];
+
+  const maxVal = Math.max(...salesData.map(d => d.sales)) * 1.1 || 10000;
+  const minVal = 0;
+  const width = 600;
+  const height = 180;
+  const padding = 30;
+
+  const points = salesData.map((d, index) => {
+    const x = padding + (index * (width - padding * 2)) / (salesData.length - 1);
+    const y = height - padding - ((d.sales - minVal) * (height - padding * 2)) / (maxVal - minVal);
+    return { x, y, label: d.day, val: d.sales };
+  });
+
+  const pathD = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+  const areaD = points.length > 0
+    ? `${pathD} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`
+    : "";
+
+  const topVendors = stats.topVendors && stats.topVendors.length > 0
+    ? stats.topVendors
+    : [];
 
   // Toggle Single vs Multi vendor mode in Database
   const handleToggleMode = (mode: boolean) => {
@@ -328,6 +373,190 @@ export default function AdminDashboardView({
         </div>
       </div>
 
+      {/* Visual Analytics Dashboard Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 2xl:gap-8">
+        
+        {/* Sales Trend Line Chart (2 columns) */}
+        <div className="lg:col-span-2 bg-white border border-slate-200/60 rounded-xl p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-[10px] 2xl:text-xs font-bold uppercase tracking-wider text-slate-400">Weekly Revenue Flow</h3>
+              <p className="text-slate-800 text-lg font-black mt-0.5">Platform GMV Sales Chart</p>
+            </div>
+            <span className="text-[9px] font-extrabold uppercase text-[#007e6f] bg-[#007e6f]/10 px-2.5 py-1 rounded-full">
+              Live Updates
+            </span>
+          </div>
+
+          <div className="w-full overflow-x-auto no-scrollbar pt-4">
+            <svg viewBox={`0 0 600 180`} className="w-full min-w-[500px] h-48 overflow-visible">
+              <defs>
+                <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#007e6f" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#007e6f" stopOpacity="0.0" />
+                </linearGradient>
+                <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#007e6f" />
+                  <stop offset="100%" stopColor="#4f46e5" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Gridlines */}
+              {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => {
+                const y = 30 + ratio * 120;
+                return (
+                  <g key={index}>
+                    <line
+                      x1={30}
+                      y1={y}
+                      x2={570}
+                      y2={y}
+                      stroke="#f1f5f9"
+                      strokeWidth={1}
+                      strokeDasharray="4 4"
+                    />
+                    <text
+                      x={20}
+                      y={y + 3}
+                      fill="#94a3b8"
+                      fontSize={8}
+                      fontWeight="bold"
+                      textAnchor="end"
+                    >
+                      {`₹${Math.round((maxVal - (ratio * maxVal)) / 1000)}k`}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Chart Line Path */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke="url(#lineGrad)"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              {/* Chart Area Fill */}
+              <path
+                d={areaD}
+                fill="url(#salesGrad)"
+              />
+
+              {/* Data points & tooltips */}
+              {points.map((p, index) => (
+                <g key={index} className="group cursor-pointer">
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={4}
+                    fill="#fff"
+                    stroke="#007e6f"
+                    strokeWidth={2}
+                    className="transition-all duration-200 group-hover:r-6 group-hover:stroke-indigo-600"
+                  />
+                  <g className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                    <rect
+                      x={p.x - 35}
+                      y={p.y - 28}
+                      width={70}
+                      height={18}
+                      rx={4}
+                      fill="#1e293b"
+                    />
+                    <text
+                      x={p.x}
+                      y={p.y - 16}
+                      fill="#fff"
+                      fontSize={8}
+                      fontWeight="bold"
+                      textAnchor="middle"
+                    >
+                      {`₹${Math.round(p.val).toLocaleString()}`}
+                    </text>
+                  </g>
+                  <text
+                    x={p.x}
+                    y={170}
+                    fill="#64748b"
+                    fontSize={9}
+                    fontWeight="bold"
+                    textAnchor="middle"
+                  >
+                    {p.label}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+
+        {/* Category Share Donut Chart (1 column) */}
+        <div className="bg-white border border-slate-200/60 rounded-xl p-6 shadow-xs space-y-4 flex flex-col justify-between">
+          <div>
+            <h3 className="text-[10px] 2xl:text-xs font-bold uppercase tracking-wider text-slate-400">Inventory Split</h3>
+            <p className="text-slate-800 text-lg font-black mt-0.5">Top Categories</p>
+          </div>
+
+          <div className="flex flex-col items-center justify-center pt-2">
+            <div className="relative w-32 h-32">
+              <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.915"
+                  fill="transparent"
+                  stroke="#f1f5f9"
+                  strokeWidth="3"
+                />
+                {(() => {
+                  let accumulatedPercent = 0;
+                  return categoryData.map((cat, index) => {
+                    const total = categoryData.reduce((acc, c) => acc + c.count, 0) || 1;
+                    const pct = (cat.count / total) * 100;
+                    const strokeDasharray = `${pct} ${100 - pct}`;
+                    const strokeDashoffset = 100 - accumulatedPercent;
+                    accumulatedPercent += pct;
+                    return (
+                      <circle
+                        key={index}
+                        cx="18"
+                        cy="18"
+                        r="15.915"
+                        fill="transparent"
+                        stroke={cat.color}
+                        strokeWidth="3.2"
+                        strokeDasharray={strokeDasharray}
+                        strokeDashoffset={strokeDashoffset}
+                        className="transition-all duration-300 hover:stroke-[3.8]"
+                      />
+                    );
+                  });
+                })()}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-lg font-black text-slate-800">
+                  {stats.categoryDistribution?.length > 0 ? categoryData.reduce((acc, c) => acc + c.count, 0) : 0}
+                </span>
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Products</span>
+              </div>
+            </div>
+
+            <div className="w-full grid grid-cols-2 gap-2 mt-4 pt-2 border-t border-slate-50">
+              {categoryData.map((cat, index) => (
+                <div key={index} className="flex items-center gap-1.5 text-[9px] 2xl:text-[10px] font-bold text-slate-500">
+                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: cat.color }} />
+                  <span className="truncate">{cat.name} ({stats.categoryDistribution?.length > 0 ? cat.count : 0})</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
       {/* Grid: Actions & Queues */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 2xl:gap-8">
         
@@ -517,6 +746,43 @@ export default function AdminDashboardView({
 
         {/* Right Side: Quick Settings & Logs */}
         <div className="space-y-6 2xl:space-y-8">
+          
+          {/* Top Performing Stores Widget */}
+          {isMultiVendor && (
+            <div className="bg-white border border-slate-200/60 rounded-md shadow-sm p-6 space-y-4">
+              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-50 pb-2">
+                Top Performing Stores
+              </h3>
+              
+              {topVendors.length > 0 ? (
+                <div className="space-y-3.5">
+                  {topVendors.map((vendor, index) => {
+                    const maxSales = Math.max(...topVendors.map(v => v.sales)) || 1;
+                    const percent = Math.min(100, Math.round((vendor.sales / maxSales) * 100));
+                    return (
+                      <div key={index} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                          <span className="truncate">{vendor.storeName}</span>
+                          <span>₹{Math.round(vendor.sales).toLocaleString()}</span>
+                        </div>
+                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-gradient-to-r from-[#007e6f] to-indigo-500 rounded-full transition-all duration-500" 
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-6 text-slate-400 text-xs font-medium">
+                  No vendor sales transactions recorded.
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="bg-white border border-slate-200/60 rounded-md shadow-sm p-6">
             <h3 className="text-xs 2xl:text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">Quick Settings</h3>
             

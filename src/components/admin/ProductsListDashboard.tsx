@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useMemo } from "react";
-import { deleteProductAction, toggleProductStatusAction } from "@/actions/product";
+import { deleteProductAction, toggleProductStatusAction, bulkImportProductsAction } from "@/actions/product";
 import { 
   Plus, 
   Package, 
@@ -49,6 +49,79 @@ export default function ProductsListDashboard({ initialProducts, portalType = "a
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   
   const [isPending, startTransition] = useTransition();
+
+  const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const text = event.target?.result as string;
+        if (!text) return;
+
+        const lines = text.split("\n").map(line => line.trim()).filter(line => line.length > 0);
+        if (lines.length <= 1) {
+          setErrorMsg("The uploaded CSV file is empty or missing data rows.");
+          return;
+        }
+
+        // Parse headers: name,sku,price,stock,category,description,image_url
+        const headers = lines[0].toLowerCase().split(",").map(h => h.trim());
+        const nameIdx = headers.indexOf("name");
+        const skuIdx = headers.indexOf("sku");
+        const priceIdx = headers.indexOf("price");
+        const stockIdx = headers.indexOf("stock");
+        const categoryIdx = headers.indexOf("category");
+        const descIdx = headers.indexOf("description");
+        const imgIdx = headers.indexOf("image_url");
+
+        if (nameIdx === -1 || skuIdx === -1 || priceIdx === -1 || stockIdx === -1 || categoryIdx === -1) {
+          setErrorMsg("CSV must contain headers: name, sku, price, stock, category");
+          return;
+        }
+
+        const parsedProducts: any[] = [];
+        for (let i = 1; i < lines.length; i++) {
+          // Splitting by comma, accounting for possible quotes is good, but simple splitting is standard for now
+          const cols = lines[i].split(",").map(c => c.replace(/(^"|"$)/g, "").trim());
+          if (cols.length < 5) continue;
+
+          parsedProducts.push({
+            name: cols[nameIdx],
+            sku: cols[skuIdx],
+            price: parseFloat(cols[priceIdx]) || 0,
+            stock: parseInt(cols[stockIdx], 10) || 0,
+            categoryName: cols[categoryIdx],
+            description: descIdx !== -1 ? cols[descIdx] : undefined,
+            imageUrl: imgIdx !== -1 ? cols[imgIdx] : undefined,
+          });
+        }
+
+        if (parsedProducts.length === 0) {
+          setErrorMsg("No valid product rows parsed from CSV.");
+          return;
+        }
+
+        startTransition(async () => {
+          const res = await bulkImportProductsAction(parsedProducts);
+          if (res.error) {
+            setErrorMsg(res.error);
+          } else if (res.success) {
+            setSuccessMsg(res.message || "Bulk upload completed.");
+            // Refresh list or trigger page reload
+            setTimeout(() => window.location.reload(), 2000);
+          }
+        });
+      } catch (err: any) {
+        setErrorMsg("Failed to parse CSV file: " + (err.message || err));
+      }
+    };
+    reader.readAsText(file);
+  };
 
   // Extract unique categories from product list dynamically
   const categoriesList = useMemo(() => {
@@ -133,13 +206,32 @@ export default function ProductsListDashboard({ initialProducts, portalType = "a
           <p className="text-slate-400 text-xs 2xl:text-sm mt-0.5">Manage, search, and toggle product listings.</p>
         </div>
 
-        <a
-          href={isVendor ? "/vendor/dashboard/products/add" : "/admin/products/add"}
-          className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-xs 2xl:text-sm font-bold shadow-sm transition cursor-pointer"
-        >
-          <Plus size={14} />
-          Add New Product
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* CSV Import File Button */}
+          <label className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded border border-slate-200 hover:bg-slate-50 bg-white text-slate-700 text-xs 2xl:text-sm font-bold shadow-sm transition cursor-pointer">
+            {isPending ? (
+              <Loader2 size={14} className="animate-spin text-[#007e6f]" />
+            ) : (
+              <Plus size={14} className="text-[#007e6f]" />
+            )}
+            Import CSV Catalog
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handleCSVUpload}
+              disabled={isPending}
+              className="hidden"
+            />
+          </label>
+
+          <a
+            href={isVendor ? "/vendor/dashboard/products/add" : "/admin/products/add"}
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-xs 2xl:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            <Plus size={14} />
+            Add New Product
+          </a>
+        </div>
       </div>
 
       {/* Action status banners */}
@@ -283,9 +375,9 @@ export default function ProductsListDashboard({ initialProducts, portalType = "a
                     {/* Price */}
                     <td className="p-4">
                       <div className="flex flex-col">
-                        <span className="font-semibold text-slate-800">₹{parseFloat(p.price).toLocaleString()}</span>
+                        <span className="font-semibold text-slate-800">₹{parseFloat(p.price).toLocaleString("en-IN")}</span>
                         {p.comparePrice && (
-                          <span className="text-[10px] text-slate-400 line-through">₹{parseFloat(p.comparePrice).toLocaleString()}</span>
+                          <span className="text-[10px] text-slate-400 line-through">₹{parseFloat(p.comparePrice).toLocaleString("en-IN")}</span>
                         )}
                       </div>
                     </td>

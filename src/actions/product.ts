@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { getUserSession, getAdminSession } from "./auth";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 
 // Generate unique URL slug
 function generateUniqueSlug(text: string): string {
@@ -50,7 +51,12 @@ const safeParseDate = (val: string | null | undefined): Date | null => {
 export async function createProduct(prevState: any, formData: FormData) {
   const adminSession = await getAdminSession();
   const vendorSession = await getUserSession();
-  const activeSession = adminSession || vendorSession;
+  
+  const headerList = await headers();
+  const referer = headerList.get("referer") || "";
+  const isVendorFlow = referer.includes("/vendor/dashboard");
+  
+  const activeSession = isVendorFlow ? vendorSession : (adminSession || vendorSession);
   
   if (!activeSession) {
     return { error: "Please log in first to list inventory." };
@@ -124,7 +130,15 @@ export async function createProduct(prevState: any, formData: FormData) {
     let productStatus: "ACTIVE" | "DRAFT" | "SUSPENDED" = "DRAFT";
     let vendorId: number | null = null;
 
-    if (adminSession) {
+    if (isVendorFlow && vendorSession) {
+      const vendorRecord = await db.vendor.findUnique({
+        where: { userId: vendorSession.id }
+      });
+      if (vendorRecord) {
+        vendorId = vendorRecord.id;
+        productStatus = "DRAFT"; 
+      }
+    } else if (adminSession) {
       productStatus = "ACTIVE"; 
     } else if (vendorSession) {
       const vendorRecord = await db.vendor.findUnique({
@@ -132,7 +146,7 @@ export async function createProduct(prevState: any, formData: FormData) {
       });
       if (vendorRecord) {
         vendorId = vendorRecord.id;
-        productStatus = vendorRecord.status === "APPROVED" ? "DRAFT" : "DRAFT"; 
+        productStatus = "DRAFT"; 
       }
     }
 
@@ -556,5 +570,91 @@ export async function getVendorProducts() {
   } catch (err) {
     console.error("Error fetching vendor products:", err);
     return [];
+  }
+}
+
+export async function bulkImportProductsAction(productsList: {
+  name: string;
+  sku: string;
+  price: number;
+  stock: number;
+  categoryName: string;
+  description?: string;
+  imageUrl?: string;
+}[]) {
+  try {
+    const session = await getUserSession();
+    let vendorId = null;
+
+    if (session && session.role === "VENDOR") {
+      const vendorProfile = await db.vendor.findUnique({
+        where: { userId: session.id }
+      });
+      if (vendorProfile) {
+        vendorId = vendorProfile.id;
+      }
+    }
+
+    let successCount = 0;
+    let skipCount = 0;
+
+    for (const item of productsList) {
+      if (!item.name || !item.sku || isNaN(item.price)) {
+        skipCount++;
+        continue;
+      }
+
+      // Check if SKU exists
+      const existingProduct = await db.product.findUnique({
+        where: { sku: item.sku }
+      });
+      if (existingProduct) {
+        skipCount++;
+        continue;
+      }
+
+      // Find or create Category dynamically
+      let category = await db.category.findFirst({
+        where: { name: { equals: item.categoryName } }
+      });
+
+      if (!category) {
+        const slug = item.categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        category = await db.category.create({
+          data: {
+            name: item.categoryName,
+            slug: slug || `cat-${Date.now()}`
+          }
+        });
+      }
+
+      const slug = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Math.random().toString(36).substring(2, 6);
+      const images = item.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80";
+
+      await db.product.create({
+        data: {
+          name: item.name,
+          sku: item.sku,
+          price: item.price,
+          stock: item.stock,
+          description: item.description || null,
+          slug,
+          images,
+          status: "ACTIVE",
+          category: { connect: { id: category.id } },
+          ...(vendorId ? { vendor: { connect: { id: vendorId } } } : {})
+        }
+      });
+
+      successCount++;
+    }
+
+    revalidatePath("/admin/products");
+    revalidatePath("/vendor/dashboard/products");
+
+    return { success: true, message: `Successfully imported ${successCount} products. Skipped ${skipCount} duplicates/invalid rows.` };
+  } catch (err: any) {
+    console.error("Bulk import failed:", err);
+    return { error: err.message || "Bulk import transaction failed." };
   }
 }

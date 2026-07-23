@@ -411,7 +411,7 @@ export async function getRiderDeliveriesAction(deliveryBoyId: number) {
   }
 }
 
-import { sendInvoiceEmail } from "@/actions/order";
+import { sendInvoiceEmail, settleOrderWalletEarnings } from "@/actions/order";
 
 export async function acceptDeliveryAction(orderId: number, deliveryBoyId: number) {
   try {
@@ -451,6 +451,9 @@ export async function completeDeliveryAction(orderId: number) {
       }
     });
 
+    // Settle wallet earnings for vendors
+    await settleOrderWalletEarnings(orderId);
+
     sendInvoiceEmail(orderId).catch(err => {
       console.error("Error sending invoice email in background:", err);
     });
@@ -489,5 +492,19 @@ export async function getRiderStatsAction(deliveryBoyId: number) {
   } catch (err: any) {
     console.error("Error getting rider stats:", err);
     return { error: err.message || "Failed to fetch stats." };
+  }
+}
+
+export async function updateRiderLocationAction(deliveryBoyId: number, latitude: number, longitude: number) {
+  try {
+    const updated = await db.riderLocation.upsert({
+      where: { deliveryBoyId },
+      update: { latitude, longitude },
+      create: { deliveryBoyId, latitude, longitude }
+    });
+    return { success: true, location: updated };
+  } catch (err: any) {
+    console.error("Error updating rider location:", err);
+    return { error: err.message || "Failed to update location." };
   }
 }

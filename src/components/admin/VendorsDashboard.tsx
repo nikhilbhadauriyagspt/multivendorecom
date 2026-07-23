@@ -32,6 +32,9 @@ interface VendorRow {
   createdAt: string;
   totalSales: number;
   totalOrders: number;
+  deliveredOrdersCount: number;
+  totalProducts: number;
+  products: { id: number; name: string; sku: string; price: string; stock: number; status: string }[];
   salesHistory: { date: string; sales: number; count: number }[];
 }
 
@@ -211,8 +214,9 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
                 <tr className="bg-slate-50 border-b border-slate-200">
                   <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400 pl-6">Store Details</th>
                   <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Owner Details</th>
+                  <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Products</th>
                   <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Sales (GMV)</th>
-                  <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Total Orders</th>
+                  <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Orders Status</th>
                   <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Tax ID / GSTIN</th>
                   <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Onboard Date</th>
                   <th className="p-4 text-[9px] 2xl:text-xs font-bold uppercase text-slate-400">Status</th>
@@ -239,8 +243,13 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
                     <td className="p-4">
                       <div className="min-w-0">
                         <span className="text-slate-700 font-semibold block">{v.name}</span>
-                        <span className="text-[10px] text-slate-450 block font-mono">{v.email}</span>
+                        <span className="text-[10px] text-slate-455 block font-mono">{v.email}</span>
                       </div>
+                    </td>
+
+                    {/* Products */}
+                    <td className="p-4">
+                      <span className="text-slate-700 font-bold block">{v.totalProducts ?? 0} items</span>
                     </td>
 
                     {/* Total Sales */}
@@ -250,7 +259,8 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
 
                     {/* Total Orders */}
                     <td className="p-4">
-                      <span className="text-slate-600 font-semibold">{v.totalOrders ?? 0} orders</span>
+                      <span className="text-slate-700 font-bold block">{v.totalOrders ?? 0} Recd</span>
+                      <span className="text-[10px] text-emerald-600 font-semibold block">{v.deliveredOrdersCount ?? 0} Delv</span>
                     </td>
 
                     {/* Tax ID */}
@@ -407,6 +417,46 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
                     </div>
                   )}
                 </div>
+
+                {/* Listed Products Catalog */}
+                <div className="space-y-1.5 pt-3 border-t border-slate-100">
+                  <span className="text-[9px] font-bold uppercase text-slate-450 tracking-wider block">Listed Products Catalog ({selectedVendor.products ? selectedVendor.products.length : 0})</span>
+                  {selectedVendor.products && selectedVendor.products.length > 0 ? (
+                    <div className="bg-white border border-slate-200/60 rounded-md overflow-hidden shadow-sm">
+                      <div className="grid grid-cols-4 bg-slate-50 px-3 py-1.5 border-b border-slate-100 text-[9px] font-black text-slate-450 uppercase tracking-wider">
+                        <span className="col-span-2">Product Name</span>
+                        <span>SKU / Price</span>
+                        <span className="text-right">Stock / Status</span>
+                      </div>
+                      <div className="divide-y divide-slate-100 max-h-[160px] overflow-y-auto">
+                        {selectedVendor.products.map((p, idx) => (
+                          <div key={idx} className="grid grid-cols-4 px-3 py-2 text-[11px] font-medium text-slate-650 items-center">
+                            <span className="col-span-2 font-bold text-slate-700 truncate pr-2">{p.name}</span>
+                            <div className="flex flex-col text-left">
+                              <span className="text-[9px] text-slate-400 font-mono">{p.sku}</span>
+                              <span className="font-bold text-slate-600">₹{parseFloat(p.price).toFixed(2)}</span>
+                            </div>
+                            <div className="text-right flex flex-col items-end">
+                              <span className="font-bold text-slate-750">{p.stock} units</span>
+                              <span>
+                                <span className={`px-1.5 py-0.2 rounded-full font-bold text-[8px] uppercase inline-block mt-0.5 ${
+                                  p.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
+                                }`}>
+                                  {p.status}
+                                </span>
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-4 bg-slate-50/50 border border-dashed border-slate-200 rounded text-[10px] text-slate-400">
+                      No products added by this merchant yet.
+                    </div>
+                  )}
+                </div>
+
               </div>
 
               {/* Verification Section: TAX/GSTIN Registry Query */}

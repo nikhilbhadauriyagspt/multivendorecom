@@ -294,7 +294,7 @@ export async function adminLogin(prevState: any, formData: FormData) {
 
     // Set secure cookie for Admin
     const cookieStore = await cookies();
-    cookieStore.set("admin_session", JSON.stringify({ id: user.id, email: user.email, name: user.name, role: user.role }), {
+    cookieStore.set("admin_session", JSON.stringify({ id: user.id, email: user.email, name: user.name, role: user.role, adminRole: user.adminRole }), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       maxAge: 60 * 60 * 24, // 1 day

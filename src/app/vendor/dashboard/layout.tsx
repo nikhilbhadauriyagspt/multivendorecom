@@ -4,6 +4,7 @@ import { getUserSession, userLogout } from "@/actions/auth";
 import { db } from "@/lib/db";
 import { Clock, ShieldAlert, LogOut } from "lucide-react";
 import VendorSidebarNav from "@/components/vendor/VendorSidebarNav";
+import VendorHeader from "@/components/vendor/VendorHeader";
 
 export default async function VendorDashboardLayout({
   children,
@@ -159,18 +160,7 @@ export default async function VendorDashboardLayout({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Header */}
-        <header className="h-14 bg-white border-b border-slate-200/60 flex items-center justify-between px-8">
-          <div>
-            <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Merchant Panel</h2>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-slate-700">Hi, {session.name.split(" ")[0]}</span>
-            <div className="h-6 w-px bg-slate-100" />
-            <span className="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px] uppercase">
-              Active Store
-            </span>
-          </div>
-        </header>
+        <VendorHeader session={{ id: session.id, name: session.name, email: session.email }} storeName={vendor.storeName} />
 
         {/* Scrollable page content */}
         <div className="flex-1 overflow-y-auto">

@@ -242,7 +242,7 @@ export async function getPlatformStats() {
     const productsCount = await db.product.count({ where: { status: "ACTIVE" } });
     
     const paidOrders = await db.order.findMany({
-      where: { status: "PAID" },
+      where: { status: { in: ["PAID", "DELIVERED"] } },
       select: { totalAmount: true }
     });
     
@@ -253,12 +253,93 @@ export async function getPlatformStats() {
 
     const adminCommission = totalGMV * 0.10;
 
+    // 1. Calculate dynamic past 7 days weekly trend
+    const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const salesMap: { [key: string]: number } = {};
+    
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dayLabel = daysOfWeek[d.getDay()];
+      salesMap[dayLabel] = 0;
+    }
+
+    const last7Days = new Date();
+    last7Days.setDate(last7Days.getDate() - 7);
+
+    const paidOrdersRecent = await db.order.findMany({
+      where: {
+        createdAt: { gte: last7Days },
+        status: { in: ["PAID", "DELIVERED"] }
+      },
+      select: {
+        totalAmount: true,
+        createdAt: true
+      }
+    });
+
+    paidOrdersRecent.forEach(o => {
+      const dayLabel = daysOfWeek[new Date(o.createdAt).getDay()];
+      if (salesMap[dayLabel] !== undefined) {
+        salesMap[dayLabel] += parseFloat(o.totalAmount.toString());
+      }
+    });
+
+    const weeklyRevenue = Object.keys(salesMap).map(day => ({
+      day,
+      sales: salesMap[day],
+      commission: salesMap[day] * 0.10
+    }));
+
+    // 2. Fetch real category product distribution
+    const categories = await db.category.findMany({
+      include: {
+        _count: {
+          select: { products: true }
+        }
+      }
+    });
+    const categoryDistribution = categories.map(cat => ({
+      name: cat.name,
+      count: cat._count.products,
+    })).filter(c => c.count > 0).slice(0, 4);
+
+    // 3. Fetch top vendors based on order sales
+    const topVendorsRaw = await db.vendor.findMany({
+      where: { status: "APPROVED" },
+      select: {
+        storeName: true,
+        orderItems: {
+          select: {
+            price: true,
+            quantity: true
+          }
+        }
+      }
+    });
+
+    const topVendors = topVendorsRaw.map(v => {
+      let sales = 0;
+      v.orderItems.forEach(item => {
+        sales += parseFloat(item.price.toString()) * item.quantity;
+      });
+      return {
+        storeName: v.storeName,
+        sales
+      };
+    })
+    .sort((a, b) => b.sales - a.sales)
+    .slice(0, 4);
+
     return {
       activeVendors: activeVendorsCount,
       pendingVendors: pendingVendorsCount,
       totalProducts: productsCount,
       totalGMV: totalGMV,
       commission: adminCommission,
+      weeklyRevenue,
+      categoryDistribution,
+      topVendors
     };
   } catch (err) {
     console.error("Error calculating platform stats:", err);
@@ -268,6 +349,9 @@ export async function getPlatformStats() {
       totalProducts: 0,
       totalGMV: 0,
       commission: 0,
+      weeklyRevenue: [],
+      categoryDistribution: [],
+      topVendors: []
     };
   }
 }
@@ -478,6 +562,16 @@ export async function getAllVendors() {
             email: true,
           }
         },
+        products: {
+          select: {
+            id: true,
+            name: true,
+            sku: true,
+            price: true,
+            stock: true,
+            status: true
+          }
+        },
         orderItems: {
           include: {
             order: true
@@ -500,6 +594,14 @@ export async function getAllVendors() {
       // Total orders
       const uniqueOrderIds = new Set(successfulItems.map(item => item.orderId));
       const totalOrders = uniqueOrderIds.size;
+
+      // Delivered orders
+      const deliveredOrderItems = successfulItems.filter(item => item.order.status === "DELIVERED");
+      const uniqueDeliveredOrderIds = new Set(deliveredOrderItems.map(item => item.orderId));
+      const deliveredOrdersCount = uniqueDeliveredOrderIds.size;
+
+      // Total products count
+      const totalProducts = vendor.products.length;
 
       // Group sales by day
       const salesMap: Record<string, { sales: number; count: number }> = {};
@@ -549,6 +651,16 @@ export async function getAllVendors() {
         createdAt: vendor.createdAt.toISOString(),
         totalSales: Math.round(totalSales * 100) / 100,
         totalOrders,
+        deliveredOrdersCount,
+        totalProducts,
+        products: vendor.products.map(p => ({
+          id: p.id,
+          name: p.name,
+          sku: p.sku,
+          price: p.price.toString(),
+          stock: p.stock,
+          status: p.status
+        })),
         salesHistory
       };
     });
@@ -585,6 +697,21 @@ export async function getApprovedVendors() {
 
 export async function createPayoutRequestAction(vendorId: number, amount: number) {
   try {
+    // Check wallet balance
+    let wallet = await db.wallet.findUnique({
+      where: { vendorId }
+    });
+
+    if (!wallet) {
+      wallet = await db.wallet.create({
+        data: { vendorId, balance: 0.00 }
+      });
+    }
+
+    if (parseFloat(wallet.balance.toString()) < amount) {
+      return { error: "Insufficient wallet balance to request this payout." };
+    }
+
     const request = await db.payoutRequest.create({
       data: {
         vendorId,
@@ -615,7 +742,8 @@ export async function getAllPayoutRequests() {
         vendor: {
           select: {
             storeName: true,
-            bankDetails: true
+            bankDetails: true,
+            wallet: true
           }
         }
       },
@@ -628,6 +756,7 @@ export async function getAllPayoutRequests() {
       storeName: r.vendor.storeName,
       bankDetails: r.vendor.bankDetails,
       amount: r.amount.toString(),
+      walletBalance: r.vendor.wallet ? r.vendor.wallet.balance.toString() : "0.00",
       status: r.status,
       referenceNumber: r.referenceNumber,
       createdAt: r.createdAt.toISOString()
@@ -640,16 +769,125 @@ export async function getAllPayoutRequests() {
 
 export async function updatePayoutRequestStatusAction(payoutId: number, status: "APPROVED" | "REJECTED", referenceNumber?: string) {
   try {
-    await db.payoutRequest.update({
-      where: { id: payoutId },
-      data: {
-        status,
-        referenceNumber: referenceNumber || null
-      }
+    const payout = await db.payoutRequest.findUnique({
+      where: { id: payoutId }
     });
+
+    if (!payout) {
+      return { error: "Payout request not found." };
+    }
+
+    if (payout.status !== "PENDING") {
+      return { error: "Payout request has already been processed." };
+    }
+
+    if (status === "APPROVED") {
+      const wallet = await db.wallet.findUnique({
+        where: { vendorId: payout.vendorId }
+      });
+
+      if (!wallet || parseFloat(wallet.balance.toString()) < parseFloat(payout.amount.toString())) {
+        return { error: "Insufficient vendor wallet balance to approve this payout request." };
+      }
+
+      const newBalance = parseFloat(wallet.balance.toString()) - parseFloat(payout.amount.toString());
+
+      // Update wallet balance and payout request status transactionally
+      await db.$transaction([
+        db.wallet.update({
+          where: { id: wallet.id },
+          data: {
+            balance: newBalance,
+            txs: {
+              create: {
+                amount: payout.amount,
+                type: "DEBIT",
+                description: `Withdrawal via Payout Request #${payoutId} approved`
+              }
+            }
+          }
+        }),
+        db.payoutRequest.update({
+          where: { id: payoutId },
+          data: {
+            status: "APPROVED",
+            referenceNumber: referenceNumber || null
+          }
+        })
+      ]);
+    } else {
+      await db.payoutRequest.update({
+        where: { id: payoutId },
+        data: {
+          status: "REJECTED"
+        }
+      });
+    }
+
     return { success: true };
   } catch (err: any) {
     console.error("Error updating payout request status:", err);
     return { error: err.message || "Failed to update payout request status." };
+  }
+}
+
+export async function getVendorWalletAction() {
+  try {
+    const session = await getUserSession();
+    if (!session) return { error: "Please log in first." };
+
+    const vendor = await db.vendor.findUnique({
+      where: { userId: session.id },
+      include: {
+        wallet: {
+          include: {
+            txs: {
+              orderBy: { createdAt: "desc" }
+            }
+          }
+        },
+        payoutRequests: {
+          orderBy: { createdAt: "desc" }
+        }
+      }
+    });
+
+    if (!vendor) return { error: "Vendor profile not found." };
+
+    let wallet = vendor.wallet;
+    if (!wallet) {
+      wallet = await db.wallet.create({
+        data: {
+          vendorId: vendor.id,
+          balance: 0.00
+        },
+        include: {
+          txs: true
+        }
+      });
+    }
+
+    return {
+      success: true,
+      vendorId: vendor.id,
+      balance: wallet.balance.toString(),
+      txs: wallet.txs.map(t => ({
+        id: t.id,
+        amount: t.amount.toString(),
+        type: t.type as "CREDIT" | "DEBIT",
+        description: t.description,
+        createdAt: t.createdAt.toISOString()
+      })),
+      payoutRequests: vendor.payoutRequests.map(pr => ({
+        id: pr.id,
+        amount: pr.amount.toString(),
+        status: pr.status,
+        referenceNumber: pr.referenceNumber,
+        createdAt: pr.createdAt.toISOString()
+      }))
+    };
+  } catch (err: any) {
+    console.error("Error fetching vendor wallet:", err);
+    return { error: err.message || "Failed to fetch wallet info." };
   }
 }

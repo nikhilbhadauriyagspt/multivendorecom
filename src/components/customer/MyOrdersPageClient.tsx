@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { 
   ShoppingBag, 
@@ -14,8 +14,14 @@ import {
   FileText, 
   RotateCcw,
   ArrowRight,
-  TrendingUp
+  TrendingUp,
+  X,
+  Star,
+  Loader2,
+  AlertCircle,
+  Check
 } from "lucide-react";
+import { createReviewAction } from "@/actions/review";
 import CustomerHeader from "./CustomerHeader";
 
 interface Category {
@@ -51,6 +57,14 @@ interface Order {
   shippingAddress: string;
   status: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
   createdAt: string;
+  deliveryBoyId?: number | null;
+  deliveryBoyName?: string | null;
+  riderLat?: number | null;
+  riderLng?: number | null;
+  deliveryType?: string;
+  courierName?: string | null;
+  trackingId?: string | null;
+  estimatedDelivery?: string | null;
   items: OrderItem[];
 }
 
@@ -91,6 +105,51 @@ export default function MyOrdersPageClient({
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [activeInvoiceOrder, setActiveInvoiceOrder] = useState<Order | null>(null);
+
+  // Review Modal State
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
+  const [selectedProductName, setSelectedProductName] = useState("");
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
+  const [isReviewPending, startReviewTransition] = useTransition();
+
+  const openReviewModal = (productId: number, productName: string) => {
+    setSelectedProductId(productId);
+    setSelectedProductName(productName);
+    setRating(5);
+    setComment("");
+    setReviewError(null);
+    setReviewSuccess(null);
+    setIsReviewModalOpen(true);
+  };
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProductId) return;
+
+    setReviewError(null);
+    setReviewSuccess(null);
+
+    startReviewTransition(async () => {
+      const formData = new FormData();
+      formData.append("productId", selectedProductId.toString());
+      formData.append("rating", rating.toString());
+      formData.append("comment", comment.trim());
+
+      const res = await createReviewAction(null, formData);
+      if (res && res.error) {
+        setReviewError(res.error);
+      } else {
+        setReviewSuccess("Review submitted successfully! Thank you.");
+        setTimeout(() => {
+          setIsReviewModalOpen(false);
+        }, 1500);
+      }
+    });
+  };
 
   // Load cart on mount
   useEffect(() => {
@@ -287,6 +346,14 @@ export default function MyOrdersPageClient({
                                 <span>Unit: ₹{parseFloat(item.price).toFixed(2)}</span>
                                 <span>Qty: {item.quantity}</span>
                               </div>
+                              {order.status === "DELIVERED" && (
+                                <button
+                                  onClick={() => openReviewModal(item.productId, item.productName)}
+                                  className="mt-1 text-[9px] font-bold text-[#007e6f] bg-[#007e6f]/5 border border-[#007e6f]/20 px-2 py-0.5 rounded flex items-center gap-0.5 hover:bg-[#007e6f] hover:text-white transition cursor-pointer"
+                                >
+                                  ★ Rate & Review Product
+                                </button>
+                              )}
                             </div>
                             <span className="text-xs font-extrabold text-slate-700 flex-shrink-0">
                               ₹{(parseFloat(item.price) * item.quantity).toFixed(2)}
@@ -361,6 +428,67 @@ export default function MyOrdersPageClient({
                               </div>
                             </div>
                           </div>
+
+                          {/* Live GPS tracking map block for Shipped orders */}
+                          {order.status === "SHIPPED" && (
+                            order.deliveryType === "COURIER" && order.trackingId ? (
+                              <div className="mt-4 border border-slate-200 rounded-md p-4 bg-slate-50 space-y-3.5 animate-in fade-in duration-200">
+                                <div className="flex items-center justify-between border-b border-slate-200/60 pb-2">
+                                  <div className="flex items-center gap-2">
+                                    <div className="bg-indigo-100 text-indigo-700 p-1.5 rounded">
+                                      <Truck size={15} />
+                                    </div>
+                                    <div>
+                                      <h5 className="text-xs font-bold text-slate-800">{order.courierName || "Express Courier"}</h5>
+                                      <span className="text-[9px] text-indigo-600 font-extrabold uppercase tracking-wide">National Shipping</span>
+                                    </div>
+                                  </div>
+                                  {order.estimatedDelivery && (
+                                    <span className="text-[10px] text-slate-450 font-bold bg-white border border-slate-200 px-2 py-0.5 rounded">
+                                      Est. Delivery: {new Date(order.estimatedDelivery).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                  <div>
+                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Tracking ID / AWB Number</span>
+                                    <strong className="text-slate-700 font-mono block mt-0.5">{order.trackingId}</strong>
+                                  </div>
+                                  <button
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(order.trackingId || "");
+                                      alert("AWB Tracking ID copied to clipboard!");
+                                    }}
+                                    className="px-2.5 py-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-700 bg-white border border-indigo-200 hover:border-indigo-300 rounded shadow-3xs cursor-pointer transition select-none"
+                                  >
+                                    Copy AWB ID
+                                  </button>
+                                </div>
+                                <p className="text-[10px] text-slate-450 leading-relaxed bg-white border border-slate-150 p-2.5 rounded-md">
+                                  ℹ️ Your shipment is in transit via third-party logistics hub. Use the copied AWB Number to trace detailed shipment milestones on the courier partner's portal.
+                                </p>
+                              </div>
+                            ) : order.riderLat && order.riderLng ? (
+                              <div className="mt-4 border border-slate-200 rounded-md overflow-hidden bg-slate-50 animate-in fade-in duration-200">
+                                <div className="px-3 py-2 bg-[#007e6f]/5 border-b border-slate-200 flex items-center justify-between text-[9px] font-bold text-[#007e6f] uppercase tracking-wider">
+                                  <span className="flex items-center gap-1">🛵 Live Rider Location Map</span>
+                                  <span className="bg-[#007e6f] text-white px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase animate-pulse">GPS Tracking</span>
+                                </div>
+                                <div className="w-full h-40 relative">
+                                  <iframe
+                                    width="100%"
+                                    height="100%"
+                                    frameBorder="0"
+                                    scrolling="no"
+                                    marginHeight={0}
+                                    marginWidth={0}
+                                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${order.riderLng - 0.003}%2C${order.riderLat - 0.003}%2C${order.riderLng + 0.003}%2C${order.riderLat + 0.003}&layer=mapnik&marker=${order.riderLat}%2C${order.riderLng}`}
+                                    className="filter invert opacity-80"
+                                  />
+                                </div>
+                              </div>
+                            ) : null
+                          )}
                         </div>
                       ) : (
                         <div className="p-4 bg-rose-50 border border-rose-100 text-rose-700 rounded-md text-xs space-y-1">
@@ -477,6 +605,94 @@ export default function MyOrdersPageClient({
           <div className="border-t border-slate-200 mt-16 pt-6 text-center text-[10px] text-slate-400">
             <p>Thank you for shopping on GourmetHub. All vendor terms and conditions apply.</p>
             <p className="mt-1">This is a system-generated document. No signatures are required.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Rate & Review Modal Overlay */}
+      {isReviewModalOpen && selectedProductId && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-white border border-slate-200 shadow-xl rounded-xl max-w-md w-full p-6 relative animate-in zoom-in-95 duration-200 text-slate-800">
+            <button
+              onClick={() => setIsReviewModalOpen(false)}
+              className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-full transition cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+
+            <form onSubmit={handleReviewSubmit} className="space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <Star className="text-amber-500 fill-current" size={18} />
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Rate & Review Product</h3>
+              </div>
+
+              <div className="space-y-1 text-left">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Product Name</span>
+                <p className="text-xs font-bold text-slate-700 truncate">{selectedProductName}</p>
+              </div>
+
+              {/* Rating selection (Interactive Stars) */}
+              <div className="space-y-1 text-left">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Select Rating</label>
+                <div className="flex items-center gap-1.5 pt-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      className="text-amber-400 hover:scale-110 active:scale-95 transition cursor-pointer"
+                    >
+                      <Star
+                        size={24}
+                        className={star <= rating ? "fill-amber-400 text-amber-400" : "text-slate-200"}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Comment text area */}
+              <div className="space-y-1 text-left">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Write a Comment</label>
+                <textarea
+                  required
+                  placeholder="Share your experience with this item..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  rows={4}
+                  className="w-full text-xs text-slate-800 bg-white border border-slate-200 rounded-md p-3 outline-none focus:border-[#007e6f] focus:ring-1 focus:ring-[#007e6f] transition"
+                />
+              </div>
+
+              {/* Error & Success indicators inside modal */}
+              {reviewError && (
+                <div className="p-2.5 bg-rose-50 border border-rose-100 text-rose-700 rounded-md text-[10px] font-semibold flex items-center gap-1.5 text-left">
+                  <AlertCircle size={12} />
+                  <span>{reviewError}</span>
+                </div>
+              )}
+
+              {reviewSuccess && (
+                <div className="p-2.5 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-md text-[10px] font-semibold flex items-center gap-1.5 text-left">
+                  <CheckCircle size={12} className="text-emerald-600" />
+                  <span>{reviewSuccess}</span>
+                </div>
+              )}
+
+              {/* Actions */}
+              <button
+                type="submit"
+                disabled={isReviewPending}
+                className="w-full py-2.5 bg-[#007e6f] hover:bg-[#00665a] disabled:bg-slate-350 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                {isReviewPending ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Check size={13} />
+                )}
+                Submit Review
+              </button>
+            </form>
           </div>
         </div>
       )}

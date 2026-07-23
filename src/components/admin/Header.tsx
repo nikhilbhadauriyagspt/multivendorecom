@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useTransition } from "react";
-import { Bell, Search, Settings, ShieldAlert, Sparkles, UserCheck, X } from "lucide-react";
+import { Bell, Search, Settings, ShieldAlert, Sparkles, UserCheck, X, Volume2, VolumeX } from "lucide-react";
 import { markAllNotificationsAsRead } from "@/actions/vendor";
+import { getAllOrders } from "@/actions/order";
 
 interface NotificationItem {
   id: number;
@@ -30,6 +31,119 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
   
   // Real-time simulated toasts
   const [toasts, setToasts] = useState<{ id: string; title: string; message: string; type: "order" | "stock" | "vendor" }[]>([]);
+
+  // Sound and polling states
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const lastSeenOrderIdRef = useRef<number | null>(null);
+
+  // Initialize sound settings
+  useEffect(() => {
+    const val = localStorage.getItem("admin_order_sound_enabled");
+    if (val !== null) {
+      setSoundEnabled(val === "true");
+    }
+  }, []);
+
+  const playNotificationSound = () => {
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const playTone = (freq: number, duration: number, startTime: number) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        
+        gain.gain.setValueAtTime(0.3, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      };
+
+      const now = audioCtx.currentTime;
+      playTone(587.33, 0.15, now);       // D5 note
+      playTone(880.00, 0.3, now + 0.12);  // A5 note
+    } catch (err) {
+      console.log("Audio playback blocked or failed:", err);
+    }
+  };
+
+  // Poll for new orders
+  useEffect(() => {
+    let active = true;
+
+    // Helper to get max ID
+    const initMaxId = async () => {
+      try {
+        const orders = await getAllOrders();
+        if (orders && orders.length > 0) {
+          const maxId = Math.max(...orders.map((o) => o.id));
+          if (active && lastSeenOrderIdRef.current === null) {
+            lastSeenOrderIdRef.current = maxId;
+          }
+        } else {
+          if (active && lastSeenOrderIdRef.current === null) {
+            lastSeenOrderIdRef.current = 0;
+          }
+        }
+      } catch (err) {
+        console.error("Error initializing orders max ID:", err);
+      }
+    };
+
+    initMaxId();
+
+    const interval = setInterval(async () => {
+      try {
+        const orders = await getAllOrders();
+        if (!orders || orders.length === 0) return;
+
+        const maxId = Math.max(...orders.map((o) => o.id));
+        const lastSeen = lastSeenOrderIdRef.current;
+
+        // If we have a new order
+        if (lastSeen !== null && maxId > lastSeen) {
+          // Find all orders that are new (id > lastSeen)
+          const newOrders = orders.filter((o) => o.id > lastSeen).sort((a, b) => a.id - b.id);
+
+          newOrders.forEach((order) => {
+            // Add toast
+            setToasts((prev) => [
+              ...prev,
+              {
+                id: String(order.id),
+                title: "🚨 NEW ORDER RECEIVED",
+                message: `Order #ORD-${10000 + order.id} placed by ${order.customerName} for ₹${parseFloat(order.totalAmount).toLocaleString("en-IN")}`,
+                type: "order"
+              }
+            ]);
+
+            // Play sound if enabled
+            const enabled = localStorage.getItem("admin_order_sound_enabled") !== "false";
+            if (enabled) {
+              playNotificationSound();
+            }
+          });
+
+          lastSeenOrderIdRef.current = maxId;
+        } else if (lastSeen === null) {
+          lastSeenOrderIdRef.current = maxId;
+        }
+      } catch (err) {
+        console.error("Error polling for new orders in Header:", err);
+      }
+    }, 6000); // Check every 6 seconds
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
+
 
 
   // Sync props with state if props update
@@ -95,6 +209,26 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
 
       {/* Action Buttons: Notifications, Alerts, Settings */}
       <div className="flex items-center gap-3 2xl:gap-4 relative select-none">
+        {/* Sound Toggle Button */}
+        <button
+          onClick={() => {
+            const nextVal = !soundEnabled;
+            setSoundEnabled(nextVal);
+            localStorage.setItem("admin_order_sound_enabled", String(nextVal));
+          }}
+          className={`p-1.5 2xl:p-2 rounded-md border transition cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold ${
+            soundEnabled 
+              ? "border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100" 
+              : "border-slate-200 text-slate-400 hover:bg-slate-50"
+          }`}
+          title={soundEnabled ? "Sound Alerts: Enabled" : "Sound Alerts: Muted"}
+        >
+          {soundEnabled ? <Volume2 size={16} className="2xl:size-[18px]" /> : <VolumeX size={16} className="2xl:size-[18px]" />}
+          <span className="hidden lg:inline tracking-wide uppercase text-[9px] 2xl:text-[10px]">
+            {soundEnabled ? "Sound ON" : "Sound OFF"}
+          </span>
+        </button>
+
         {/* Notification Bell Button */}
         <div className="relative" ref={dropdownRef}>
           <button
@@ -229,6 +363,14 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
             <div className="flex-1 min-w-0 pr-4">
               <h4 className="text-xs font-black text-slate-800 tracking-wide uppercase">{toast.title}</h4>
               <p className="text-[11px] text-slate-500 leading-normal mt-1">{toast.message}</p>
+              {toast.type === "order" && (
+                <a
+                  href={`/admin/orders/${toast.id}`}
+                  className="mt-2.5 inline-flex items-center gap-1 text-[9px] font-extrabold text-indigo-600 hover:text-indigo-800 bg-indigo-50 border border-indigo-100 px-2 py-1 rounded tracking-wide uppercase cursor-pointer"
+                >
+                  View Details
+                </a>
+              )}
               <span className="text-[8px] text-slate-400 block mt-1.5 uppercase font-bold tracking-wider">Live System Alert</span>
             </div>
 

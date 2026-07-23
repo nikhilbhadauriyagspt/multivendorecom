@@ -94,6 +94,12 @@ export async function getCustomerOrders(customerId: number) {
     const orders = await db.order.findMany({
       where: { customerId },
       include: {
+        deliveryBoy: {
+          select: {
+            id: true,
+            name: true
+          }
+        },
         items: {
           include: {
             product: {
@@ -109,22 +115,47 @@ export async function getCustomerOrders(customerId: number) {
       orderBy: { createdAt: "desc" },
     });
 
-    return orders.map(o => ({
-      id: o.id,
-      totalAmount: o.totalAmount.toString(),
-      shippingAddress: o.shippingAddress,
-      status: o.status as OrderStatus,
-      createdAt: o.createdAt.toISOString(),
-      items: o.items.map(item => ({
-        id: item.id,
-        productId: item.productId,
-        quantity: item.quantity,
-        price: item.price.toString(),
-        productName: item.product.name,
-        productImage: item.product.images.split(",")[0] || "",
-        productSlug: item.product.slug,
-      })),
-    }));
+    const ordersWithCoords = [];
+    for (const o of orders) {
+      let riderLat = null;
+      let riderLng = null;
+      if (o.deliveryBoyId) {
+        const location = await db.riderLocation.findUnique({
+          where: { deliveryBoyId: o.deliveryBoyId }
+        });
+        if (location) {
+          riderLat = location.latitude;
+          riderLng = location.longitude;
+        }
+      }
+
+      ordersWithCoords.push({
+        id: o.id,
+        totalAmount: o.totalAmount.toString(),
+        shippingAddress: o.shippingAddress,
+        status: o.status as OrderStatus,
+        createdAt: o.createdAt.toISOString(),
+        deliveryBoyId: o.deliveryBoyId,
+        deliveryBoyName: o.deliveryBoy ? o.deliveryBoy.name : null,
+        riderLat,
+        riderLng,
+        deliveryType: o.deliveryType,
+        courierName: o.courierName,
+        trackingId: o.trackingId,
+        estimatedDelivery: o.estimatedDelivery,
+        items: o.items.map(item => ({
+          id: item.id,
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.price.toString(),
+          productName: item.product.name,
+          productImage: item.product.images.split(",")[0] || "",
+          productSlug: item.product.slug,
+        })),
+      });
+    }
+
+    return ordersWithCoords;
   } catch (err) {
     console.error("Error fetching customer orders:", err);
     return [];
@@ -190,6 +221,75 @@ export async function getAllOrders() {
   }
 }
 
+export async function settleOrderWalletEarnings(orderId: number) {
+  try {
+    const order = await db.order.findUnique({
+      where: { id: orderId },
+      include: {
+        items: {
+          include: {
+            vendor: true
+          }
+        }
+      }
+    });
+
+    if (!order) return;
+
+    for (const item of order.items) {
+      if (item.vendorId && item.vendor) {
+        const itemTotal = parseFloat(item.price.toString()) * item.quantity;
+        const rate = item.vendor.commissionRate ? parseFloat(item.vendor.commissionRate.toString()) : 10.00;
+        const commission = itemTotal * (rate / 100);
+        const netEarnings = itemTotal - commission;
+
+        // Upsert wallet
+        let wallet = await db.wallet.findUnique({
+          where: { vendorId: item.vendorId }
+        });
+
+        if (!wallet) {
+          wallet = await db.wallet.create({
+            data: {
+              vendorId: item.vendorId,
+              balance: 0.00
+            }
+          });
+        }
+
+        // Check if transaction was already credited to prevent double credit
+        const existingTx = await db.walletTransaction.findFirst({
+          where: {
+            walletId: wallet.id,
+            description: { startsWith: `Earnings for Order #${orderId}` }
+          }
+        });
+        if (existingTx) {
+          continue;
+        }
+
+        const newBalance = parseFloat(wallet.balance.toString()) + netEarnings;
+
+        await db.wallet.update({
+          where: { id: wallet.id },
+          data: {
+            balance: newBalance,
+            txs: {
+              create: {
+                amount: netEarnings,
+                type: "CREDIT",
+                description: `Earnings for Order #${orderId} (Item Qty: ${item.quantity})`
+              }
+            }
+          }
+        });
+      }
+    }
+  } catch (err) {
+    console.error(`Error in settleOrderWalletEarnings for order #${orderId}:`, err);
+  }
+}
+
 export async function updateOrderStatusAction(orderId: number, status: OrderStatus) {
   try {
     await db.order.update({
@@ -198,6 +298,9 @@ export async function updateOrderStatusAction(orderId: number, status: OrderStat
     });
 
     if (status === "DELIVERED") {
+      // Settle wallet earnings for vendors
+      await settleOrderWalletEarnings(orderId);
+
       // Send invoice email asynchronously
       sendInvoiceEmail(orderId).catch((err) => {
         console.error("Error sending invoice email in background:", err);
@@ -404,6 +507,12 @@ export async function getVendorOrders(userId: number) {
             email: true,
           },
         },
+        deliveryBoy: {
+          select: {
+            id: true,
+            name: true
+          }
+        },
         items: {
           where: { vendorId: vendor.id },
           include: {
@@ -418,23 +527,48 @@ export async function getVendorOrders(userId: number) {
       orderBy: { createdAt: "desc" },
     });
 
-    return orders.map(o => ({
-      id: o.id,
-      totalAmount: o.items.reduce((sum, item) => sum + parseFloat(item.price.toString()) * item.quantity, 0).toString(),
-      shippingAddress: o.shippingAddress,
-      status: o.status as OrderStatus,
-      createdAt: o.createdAt.toISOString(),
-      customerName: o.customer.name,
-      customerEmail: o.customer.email,
-      items: o.items.map(item => ({
-        id: item.id,
-        productId: item.productId,
-        quantity: item.quantity,
-        price: item.price.toString(),
-        productName: item.product.name,
-        vendorName: vendor.storeName,
-      })),
-    }));
+    const ordersWithCoords = [];
+    for (const o of orders) {
+      let riderLat = null;
+      let riderLng = null;
+      if (o.deliveryBoyId) {
+        const location = await db.riderLocation.findUnique({
+          where: { deliveryBoyId: o.deliveryBoyId }
+        });
+        if (location) {
+          riderLat = location.latitude;
+          riderLng = location.longitude;
+        }
+      }
+
+      ordersWithCoords.push({
+        id: o.id,
+        totalAmount: o.items.reduce((sum, item) => sum + parseFloat(item.price.toString()) * item.quantity, 0).toString(),
+        shippingAddress: o.shippingAddress,
+        status: o.status as OrderStatus,
+        createdAt: o.createdAt.toISOString(),
+        customerName: o.customer.name,
+        customerEmail: o.customer.email,
+        deliveryBoyId: o.deliveryBoyId,
+        deliveryBoyName: o.deliveryBoy ? o.deliveryBoy.name : null,
+        riderLat,
+        riderLng,
+        deliveryType: o.deliveryType,
+        courierName: o.courierName,
+        trackingId: o.trackingId,
+        estimatedDelivery: o.estimatedDelivery,
+        items: o.items.map(item => ({
+          id: item.id,
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.price.toString(),
+          productName: item.product.name,
+          vendorName: vendor.storeName,
+        })),
+      });
+    }
+
+    return ordersWithCoords;
   } catch (err) {
     console.error("Error fetching vendor orders:", err);
     return [];
@@ -577,4 +711,116 @@ export async function assignDeliveryBoyAction(orderId: number, deliveryBoyId: nu
     return { error: err.message || "Failed to assign delivery boy." };
   }
 }
+
+export async function getOrderByIdAction(orderId: number) {
+  try {
+    const o = await db.order.findUnique({
+      where: { id: orderId },
+      include: {
+        customer: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+        deliveryBoy: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        items: {
+          include: {
+            product: {
+              select: {
+                name: true,
+              },
+            },
+            vendor: {
+              select: {
+                storeName: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!o) return null;
+
+    let riderLat = null;
+    let riderLng = null;
+
+    if (o.deliveryBoyId) {
+      const location = await db.riderLocation.findUnique({
+        where: { deliveryBoyId: o.deliveryBoyId }
+      });
+      if (location) {
+        riderLat = location.latitude;
+        riderLng = location.longitude;
+      }
+    }
+
+    return {
+      id: o.id,
+      totalAmount: o.totalAmount.toString(),
+      shippingAddress: o.shippingAddress,
+      status: o.status as OrderStatus,
+      createdAt: o.createdAt.toISOString(),
+      customerName: o.customer.name,
+      customerEmail: o.customer.email,
+      deliveryBoyId: o.deliveryBoy ? o.deliveryBoy.id : null,
+      deliveryBoyName: o.deliveryBoy ? o.deliveryBoy.name : null,
+      riderLat,
+      riderLng,
+      deliveryType: o.deliveryType,
+      courierName: o.courierName,
+      trackingId: o.trackingId,
+      estimatedDelivery: o.estimatedDelivery,
+      items: o.items.map(item => ({
+        id: item.id,
+        productId: item.productId,
+        quantity: item.quantity,
+        price: item.price.toString(),
+        productName: item.product.name,
+        vendorName: item.vendor ? item.vendor.storeName : "Super Admin",
+      })),
+    };
+  } catch (err) {
+    console.error("Error fetching order by ID:", err);
+    return null;
+  }
+}
+
+export async function updateOrderTrackingAction(
+  orderId: number,
+  deliveryType: string,
+  courierName: string | null,
+  trackingId: string | null,
+  estimatedDelivery: string | null
+) {
+  try {
+    const updated = await db.order.update({
+      where: { id: orderId },
+      data: {
+        deliveryType,
+        courierName: courierName || null,
+        trackingId: trackingId || null,
+        estimatedDelivery: estimatedDelivery || null,
+        status: deliveryType === "COURIER" ? "SHIPPED" : undefined
+      }
+    });
+
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${orderId}`);
+    revalidatePath("/vendor/dashboard/orders");
+    revalidatePath("/my-orders");
+
+    return { success: true, message: "Tracking information updated successfully." };
+  } catch (err: any) {
+    console.error("Error updating tracking info:", err);
+    return { error: err.message || "Failed to update tracking details." };
+  }
+}
+
 

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
-import { updateOrderStatusAction, OrderStatus } from "@/actions/order";
+import React, { useState, useTransition, useEffect } from "react";
+import { updateOrderStatusAction, assignDeliveryBoyAction, updateOrderTrackingAction, OrderStatus } from "@/actions/order";
+import { getDeliveryBoysAction } from "@/actions/delivery";
 import { 
   Eye, 
   Search, 
@@ -15,7 +16,8 @@ import {
   Package,
   XCircle,
   X,
-  ClipboardList
+  ClipboardList,
+  Phone
 } from "lucide-react";
 
 interface OrderItem {
@@ -35,6 +37,14 @@ interface Order {
   createdAt: string;
   customerName: string;
   customerEmail: string;
+  deliveryBoyId?: number | null;
+  deliveryBoyName?: string | null;
+  riderLat?: number | null;
+  riderLng?: number | null;
+  deliveryType?: string;
+  courierName?: string | null;
+  trackingId?: string | null;
+  estimatedDelivery?: string | null;
   items: OrderItem[];
 }
 
@@ -48,8 +58,94 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   
+  const [deliveryBoys, setDeliveryBoys] = useState<any[]>([]);
+  const [selectedDriverId, setSelectedDriverId] = useState("");
+  
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Fetch delivery boys
+  useEffect(() => {
+    const loadDrivers = async () => {
+      const res = await getDeliveryBoysAction();
+      if (Array.isArray(res)) {
+        setDeliveryBoys(res.filter(d => d.status === "APPROVED"));
+      }
+    };
+    loadDrivers();
+  }, []);
+
+  // Handle assign driver
+  const handleAssignDriver = (orderId: number) => {
+    if (!selectedDriverId) return;
+    setErrorMsg(null);
+    startTransition(async () => {
+      const res = await assignDeliveryBoyAction(orderId, parseInt(selectedDriverId));
+      if (res.error) {
+        setErrorMsg(res.error);
+      } else {
+        const driverName = deliveryBoys.find(d => d.id === parseInt(selectedDriverId))?.name || "Rider";
+        setOrders(prev => 
+          prev.map(o => o.id === orderId ? { ...o, deliveryBoyId: parseInt(selectedDriverId), deliveryBoyName: driverName, status: "SHIPPED" } : o)
+        );
+        if (selectedOrder && selectedOrder.id === orderId) {
+          setSelectedOrder(prev => prev ? { ...prev, deliveryBoyId: parseInt(selectedDriverId), deliveryBoyName: driverName, status: "SHIPPED" } : null);
+        }
+        setSelectedDriverId("");
+      }
+    });
+  };
+
+  const [deliveryType, setDeliveryType] = useState("HYPERLOCAL");
+  const [courierName, setCourierName] = useState("");
+  const [trackingId, setTrackingId] = useState("");
+  const [estimatedDelivery, setEstimatedDelivery] = useState("");
+
+  // Sync states when selectedOrder opens
+  useEffect(() => {
+    if (selectedOrder) {
+      setDeliveryType(selectedOrder.deliveryType || "HYPERLOCAL");
+      setCourierName(selectedOrder.courierName || "");
+      setTrackingId(selectedOrder.trackingId || "");
+      setEstimatedDelivery(selectedOrder.estimatedDelivery || "");
+    }
+  }, [selectedOrder]);
+
+  const handleUpdateTracking = () => {
+    if (!selectedOrder) return;
+    setErrorMsg(null);
+    startTransition(async () => {
+      const res = await updateOrderTrackingAction(
+        selectedOrder.id,
+        deliveryType,
+        deliveryType === "COURIER" ? courierName : null,
+        deliveryType === "COURIER" ? trackingId : null,
+        deliveryType === "COURIER" ? estimatedDelivery : null
+      );
+      if (res.error) {
+        setErrorMsg(res.error);
+      } else {
+        setOrders(prev => 
+          prev.map(o => o.id === selectedOrder.id ? {
+            ...o,
+            deliveryType,
+            courierName: deliveryType === "COURIER" ? courierName : null,
+            trackingId: deliveryType === "COURIER" ? trackingId : null,
+            estimatedDelivery: deliveryType === "COURIER" ? estimatedDelivery : null,
+            status: deliveryType === "COURIER" ? "SHIPPED" : o.status
+          } : o)
+        );
+        setSelectedOrder(prev => prev ? {
+          ...prev,
+          deliveryType,
+          courierName: deliveryType === "COURIER" ? courierName : null,
+          trackingId: deliveryType === "COURIER" ? trackingId : null,
+          estimatedDelivery: deliveryType === "COURIER" ? estimatedDelivery : null,
+          status: deliveryType === "COURIER" ? "SHIPPED" : prev.status
+        } : null);
+      }
+    });
+  };
 
   // Filter orders
   const filteredOrders = orders.filter((order) => {
@@ -326,6 +422,169 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                     {selectedOrder.shippingAddress}
                   </p>
                 </div>
+
+                {/* Logistics Switcher */}
+                <div className="bg-slate-50 p-2 rounded-md border border-slate-200 flex items-center justify-between gap-3">
+                  <span className="text-[9px] font-bold text-slate-800 uppercase tracking-wider pl-1">Logistics Mode:</span>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => setDeliveryType("HYPERLOCAL")}
+                      className={`px-2.5 py-1 rounded text-[9px] font-bold transition cursor-pointer ${
+                        deliveryType === "HYPERLOCAL"
+                          ? "bg-[#007e6f] text-white shadow-xs"
+                          : "bg-white border border-slate-200 text-slate-500 hover:text-slate-800"
+                      }`}
+                    >
+                      🛵 Hyperlocal
+                    </button>
+                    <button
+                      onClick={() => setDeliveryType("COURIER")}
+                      className={`px-2.5 py-1 rounded text-[9px] font-bold transition cursor-pointer ${
+                        deliveryType === "COURIER"
+                          ? "bg-[#007e6f] text-white shadow-xs"
+                          : "bg-white border border-slate-200 text-slate-500 hover:text-slate-800"
+                      }`}
+                    >
+                      📦 Courier
+                    </button>
+                  </div>
+                </div>
+
+                {deliveryType === "HYPERLOCAL" ? (
+                  <>
+                    {/* Rider allocation */}
+                    <div className="border border-slate-150 rounded-md p-4 space-y-3">
+                      <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+                        <Truck size={13} className="text-[#007e6f]" />
+                        Delivery Rider Allocation
+                      </h3>
+
+                      {selectedOrder.deliveryBoyId ? (
+                        <div className="bg-emerald-50/40 border border-emerald-200/60 rounded-lg p-3 flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-2.5">
+                            <div className="bg-emerald-500 text-white p-2 rounded-full">
+                              <Truck size={14} />
+                            </div>
+                            <div>
+                              <strong className="text-slate-800 font-bold text-xs block">{selectedOrder.deliveryBoyName}</strong>
+                              <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">Assigned Rider (Active)</span>
+                            </div>
+                          </div>
+                          <a 
+                            href={`tel:${deliveryBoys.find(d => d.id === selectedOrder.deliveryBoyId)?.phone || ""}`}
+                            className="p-2 border border-emerald-250 bg-emerald-50/50 rounded hover:bg-emerald-100 text-emerald-700 transition"
+                          >
+                            <Phone size={13} />
+                          </a>
+                        </div>
+                      ) : selectedOrder.status === "CANCELLED" || selectedOrder.status === "DELIVERED" ? (
+                        <p className="text-[10px] text-slate-400 font-medium italic">Rider assignment not applicable for this status.</p>
+                      ) : (
+                        <div className="space-y-3">
+                          <p className="text-[10px] text-slate-500 font-medium">Assign a verified delivery boy to dispatch this order:</p>
+                          <div className="flex gap-2">
+                            <select
+                              value={selectedDriverId}
+                              onChange={(e) => setSelectedDriverId(e.target.value)}
+                              className="flex-1 text-[11px] text-slate-800 bg-white border border-slate-200 rounded px-2.5 py-1.5 focus:outline-none"
+                            >
+                              <option value="">Select Delivery Rider...</option>
+                              {deliveryBoys.map((driver) => (
+                                <option key={driver.id} value={driver.id}>
+                                  {driver.name} ({driver.vehicleNumber || "No Vehicle"})
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              onClick={() => handleAssignDriver(selectedOrder.id)}
+                              disabled={isPending || !selectedDriverId}
+                              className="px-3 py-1.5 bg-[#007e6f] hover:bg-[#00665a] disabled:bg-slate-200 text-white text-[10px] font-bold rounded shadow-xs transition cursor-pointer"
+                            >
+                              Assign
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Live GPS Rider Map for Shipped order */}
+                    {selectedOrder.status === "SHIPPED" && selectedOrder.riderLat && selectedOrder.riderLng && (
+                      <div className="border border-slate-150 rounded-md overflow-hidden bg-slate-50">
+                        <div className="px-3 py-2 bg-[#007e6f]/5 border-b border-slate-150 flex items-center justify-between text-[9px] font-bold text-[#007e6f] uppercase tracking-wider">
+                          <span>🛵 Live Rider Map</span>
+                          <span className="text-[8px] text-slate-450 font-mono">GPS Connected</span>
+                        </div>
+                        <div className="w-full h-36 relative">
+                          <iframe
+                            width="100%"
+                            height="100%"
+                            frameBorder="0"
+                            scrolling="no"
+                            marginHeight={0}
+                            marginWidth={0}
+                            src={`https://www.openstreetmap.org/export/embed.html?bbox=${selectedOrder.riderLng - 0.003}%2C${selectedOrder.riderLat - 0.003}%2C${selectedOrder.riderLng + 0.003}%2C${selectedOrder.riderLat + 0.003}&layer=mapnik&marker=${selectedOrder.riderLat}%2C${selectedOrder.riderLng}`}
+                            className="filter invert opacity-80"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="border border-slate-150 rounded-md p-4 space-y-4">
+                    <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+                      <Truck size={13} className="text-indigo-600" />
+                      Courier Dispatch Form
+                    </h3>
+
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-bold text-slate-400 uppercase">Courier Partner</label>
+                        <select
+                          value={courierName}
+                          onChange={(e) => setCourierName(e.target.value)}
+                          className="w-full text-xs text-slate-800 bg-white border border-slate-200 rounded px-2.5 py-1.5 focus:outline-none"
+                        >
+                          <option value="">Select Partner...</option>
+                          <option value="Delhivery">Delhivery</option>
+                          <option value="BlueDart">BlueDart</option>
+                          <option value="DTDC">DTDC</option>
+                          <option value="FedEx">FedEx</option>
+                          <option value="SpeedPost">SpeedPost</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-bold text-slate-400 uppercase">AWB Tracking ID</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. TRK1002341"
+                          value={trackingId}
+                          onChange={(e) => setTrackingId(e.target.value)}
+                          className="w-full text-xs text-slate-800 bg-white border border-slate-200 rounded px-2.5 py-1.5 focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-bold text-slate-400 uppercase">Est. Delivery Date</label>
+                        <input
+                          type="date"
+                          value={estimatedDelivery}
+                          onChange={(e) => setEstimatedDelivery(e.target.value)}
+                          className="w-full text-xs text-slate-800 bg-white border border-slate-200 rounded px-2.5 py-1.5 focus:outline-none"
+                        />
+                      </div>
+
+                      <button
+                        onClick={handleUpdateTracking}
+                        disabled={!courierName || !trackingId || isPending}
+                        className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 text-white text-[10px] font-bold rounded shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        {isPending ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
+                        Save Tracking & Ship
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Items List */}

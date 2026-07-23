@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useEffect, useRef } from "react";
+import Link from "next/link";
 import { updateOrderStatusAction, assignDeliveryBoyAction, getAllOrders, OrderStatus } from "@/actions/order";
 import { 
   Eye, 
@@ -356,7 +357,7 @@ export default function OrdersDashboard({ initialOrders, deliveryBoys }: OrdersD
   };
 
   // Get active delivery boys
-  const activeDeliveryBoys = deliveryBoys.filter(d => d.status === "APPROVED" && d.isActive);
+  const activeDeliveryBoys = deliveryBoys.filter(d => d.status === "APPROVED");
 
   return (
     <div className="space-y-6">
@@ -495,16 +496,13 @@ export default function OrdersDashboard({ initialOrders, deliveryBoys }: OrdersD
                         {getStatusBadge(order.status)}
                       </td>
                       <td className="p-4 text-center pr-6">
-                        <button
-                          onClick={() => {
-                            setSelectedOrder(order);
-                            setSelectedDriverId(order.deliveryBoyId ? order.deliveryBoyId.toString() : "");
-                          }}
+                        <Link
+                          href={`/admin/orders/${order.id}`}
                           className="px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded text-slate-700 font-bold text-[10px] uppercase tracking-wider inline-flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                         >
                           <Eye size={12} className="text-slate-500" />
                           View Order
-                        </button>
+                        </Link>
                       </td>
                     </tr>
                   );

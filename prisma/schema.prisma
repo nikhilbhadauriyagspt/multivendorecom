@@ -52,12 +52,20 @@ enum Role {
   DELIVERY_BOY
 }
 
+enum AdminRole {
+  SUPER_ADMIN
+  CATALOG_MANAGER
+  SUPPORT_AGENT
+  LOGISTICS_MANAGER
+}
+
 model User {
   id            Int      @id @default(autoincrement())
   name          String
   email         String   @unique
   passwordHash  String
   role          Role     @default(CUSTOMER)
+  adminRole     AdminRole? @default(SUPER_ADMIN)
   phone         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -145,6 +153,7 @@ model Vendor {
   products       Product[]
   orderItems     OrderItem[]
   payoutRequests PayoutRequest[]
+  wallet         Wallet?
 }
 
 model Category {
@@ -251,19 +260,24 @@ enum OrderStatus {
 }
 
 model Order {
-  id              Int         @id @default(autoincrement())
-  customerId      Int
-  customer        User        @relation(fields: [customerId], references: [id])
-  totalAmount     Decimal     @db.Decimal(10, 2)
-  shippingAddress String      @db.Text
-  status          OrderStatus @default(PENDING)
-  deliveryBoyId   Int?
-  deliveryBoy     User?       @relation("DeliveryBoyOrders", fields: [deliveryBoyId], references: [id], onDelete: SetNull)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id                Int         @id @default(autoincrement())
+  customerId        Int
+  customer          User        @relation(fields: [customerId], references: [id])
+  totalAmount       Decimal     @db.Decimal(10, 2)
+  shippingAddress   String      @db.Text
+  status            OrderStatus @default(PENDING)
+  deliveryBoyId     Int?
+  deliveryBoy       User?       @relation("DeliveryBoyOrders", fields: [deliveryBoyId], references: [id], onDelete: SetNull)
+  deliveryType      String      @default("HYPERLOCAL") // "HYPERLOCAL" or "COURIER"
+  courierName       String?
+  trackingId        String?
+  estimatedDelivery String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
-  items           OrderItem[]
-  transaction     Transaction?
+  items             OrderItem[]
+  transaction       Transaction?
+  disputes          Dispute[]
 }
 
 model OrderItem {
@@ -326,4 +340,49 @@ model Review {
   imageUrl   String?  @db.Text
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+model Wallet {
+  id        Int                 @id @default(autoincrement())
+  vendorId  Int                 @unique
+  vendor    Vendor              @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  balance   Decimal             @default(0.00) @db.Decimal(10, 2)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  txs       WalletTransaction[]
+}
+
+model WalletTransaction {
+  id          Int      @id @default(autoincrement())
+  walletId    Int
+  wallet      Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  amount      Decimal  @db.Decimal(10, 2)
+  type        String   // "CREDIT" | "DEBIT"
+  description String
+  createdAt   DateTime @default(now())
+}
+
+enum DisputeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Dispute {
+  id          Int           @id @default(autoincrement())
+  orderId     Int
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  reason      String        @db.Text
+  amount      Decimal       @db.Decimal(10, 2)
+  status      DisputeStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model RiderLocation {
+  id            Int      @id @default(autoincrement())
+  deliveryBoyId Int      @unique
+  latitude      Float
+  longitude     Float
+  updatedAt     DateTime @updatedAt
 }

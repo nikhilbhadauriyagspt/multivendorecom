@@ -20,7 +20,7 @@ export default async function AdminSettingsPage() {
     <div className="p-8 max-w-[1600px] w-full mx-auto space-y-6 2xl:space-y-8 font-sans">
       <div>
         <h1 className="text-xl 2xl:text-2xl font-bold text-slate-800 tracking-tight">Console Settings</h1>
-        <p className="text-slate-400 text-xs 2xl:text-sm mt-0.5">Manage global variables, brand site name, payment gateways, and coupon codes.</p>
+        <p className="text-slate-400 text-xs 2xl:text-sm mt-0.5">Manage global variables, brand site name, payment gateways, mobile app onboarding welcome slides, and promo coupon codes.</p>
       </div>
 
       <SettingsDashboard initialSettings={settings} initialCoupons={coupons} />
