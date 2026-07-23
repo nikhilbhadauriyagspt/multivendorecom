@@ -46,7 +46,7 @@ export default async function VendorReviewsPage() {
                         <div className="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-[10px]">
                           {r.customerName.substring(0, 2).toUpperCase()}
                         </div>
-                        <span className="font-semibold text-slate-850">{r.customerName}</span>
+                        <span className="font-semibold text-slate-800">{r.customerName}</span>
                       </div>
                     </td>
                     <td className="p-4 font-semibold text-slate-700">{r.productName}</td>
@@ -60,7 +60,7 @@ export default async function VendorReviewsPage() {
                     <td className="p-4 max-w-sm">
                       <p className="text-slate-500 font-medium leading-relaxed italic">"{r.comment || "No comment left."}"</p>
                     </td>
-                    <td className="p-4 pr-6 text-right text-slate-450 font-semibold">
+                    <td className="p-4 pr-6 text-right text-slate-400 font-semibold">
                       {new Date(r.createdAt).toLocaleDateString()}
                     </td>
                   </tr>

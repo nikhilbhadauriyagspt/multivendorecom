@@ -177,7 +177,7 @@ export default function PayoutsDashboard({ initialPayouts }: PayoutsDashboardPro
                       <td className="p-4 pl-6 font-extrabold text-slate-800">
                         #PAY-{5000 + request.id}
                       </td>
-                      <td className="p-4 font-bold text-slate-850">{request.storeName}</td>
+                      <td className="p-4 font-bold text-slate-800">{request.storeName}</td>
                       <td className="p-4 text-slate-500 font-semibold">{reqDate}</td>
                       <td className="p-4 font-extrabold text-[#007e6f]">
                         ₹{parseFloat(request.amount).toLocaleString("en-IN")}
@@ -211,7 +211,7 @@ export default function PayoutsDashboard({ initialPayouts }: PayoutsDashboardPro
                             </button>
                             <button
                               onClick={() => handleReject(request.id)}
-                              className="px-2 py-1 bg-rose-50 border border-rose-250 text-rose-600 hover:bg-rose-100/50 rounded text-[10px] font-bold uppercase transition flex items-center gap-0.5 cursor-pointer"
+                              className="px-2 py-1 bg-rose-50 border border-rose-300 text-rose-600 hover:bg-rose-100/50 rounded text-[10px] font-bold uppercase transition flex items-center gap-0.5 cursor-pointer"
                             >
                               <X size={11} />
                               Reject
@@ -245,7 +245,7 @@ export default function PayoutsDashboard({ initialPayouts }: PayoutsDashboardPro
               <button
                 type="button"
                 onClick={() => setActiveRequest(null)}
-                className="text-slate-450 hover:text-slate-600 font-extrabold text-xs cursor-pointer border border-slate-200 px-2 py-0.5 rounded"
+                className="text-slate-400 hover:text-slate-600 font-extrabold text-xs cursor-pointer border border-slate-200 px-2 py-0.5 rounded"
               >
                 Cancel
               </button>
@@ -263,7 +263,7 @@ export default function PayoutsDashboard({ initialPayouts }: PayoutsDashboardPro
                 </div>
                 <div className="border-t border-slate-200/60 pt-1.5 flex flex-col gap-0.5 mt-1.5">
                   <span className="text-slate-400 font-semibold flex items-center gap-1"><Building size={12} /> Bank details:</span>
-                  <p className="font-mono text-slate-650 bg-white p-2 rounded border border-slate-100 text-[10px] leading-relaxed break-all mt-0.5 select-all">
+                  <p className="font-mono text-slate-600 bg-white p-2 rounded border border-slate-100 text-[10px] leading-relaxed break-all mt-0.5 select-all">
                     {activeRequest.bankDetails || "No bank details registered by seller."}
                   </p>
                 </div>

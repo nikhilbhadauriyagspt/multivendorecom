@@ -62,7 +62,7 @@ export default function ManageReviewsPanel({ initialReviews }: ManageReviewsPane
           key={i}
           size={12}
           fill={i <= rating ? "currentColor" : "none"}
-          className={i <= rating ? "text-amber-500 fill-amber-500" : "text-slate-350"}
+          className={i <= rating ? "text-amber-500 fill-amber-500" : "text-slate-300"}
         />
       );
     }
@@ -119,14 +119,14 @@ export default function ManageReviewsPanel({ initialReviews }: ManageReviewsPane
                   <th className="px-6 py-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs text-slate-650">
+              <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
                 {filteredReviews.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/40 transition">
                     <td className="px-6 py-4.5">
                       <a
                         href={`/products/${r.productId}`}
                         target="_blank"
-                        className="font-extrabold text-slate-800 hover:text-indigo-650 hover:underline transition block"
+                        className="font-extrabold text-slate-800 hover:text-indigo-600 hover:underline transition block"
                       >
                         {r.productName}
                       </a>

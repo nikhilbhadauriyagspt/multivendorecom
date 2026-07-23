@@ -183,7 +183,7 @@ export default function VendorLoginPage() {
 
               {/* Body Form */}
               <form onSubmit={handleForgotSubmit} className="p-5 space-y-4">
-                <p className="text-[11px] text-slate-450 leading-relaxed">
+                <p className="text-[11px] text-slate-400 leading-relaxed">
                   Enter your registered business email. We will reset your account credentials to a secure temporary password.
                 </p>
 
@@ -222,7 +222,7 @@ export default function VendorLoginPage() {
                   <button
                     type="button"
                     onClick={() => setForgotOpen(false)}
-                    className="flex-1 py-2 border border-slate-200 text-slate-650 hover:bg-slate-55 text-[11px] font-bold rounded transition cursor-pointer"
+                    className="flex-1 py-2 border border-slate-200 text-slate-600 hover:bg-slate-55 text-[11px] font-bold rounded transition cursor-pointer"
                   >
                     Cancel
                   </button>

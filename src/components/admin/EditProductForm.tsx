@@ -574,7 +574,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                       value={newBrandName}
                       onChange={(e) => setNewBrandName(e.target.value)}
                       placeholder="e.g. Haldirams, Nestle..."
-                      className="flex-1 text-xs text-slate-900 bg-white border border-slate-250 rounded-md p-2.5 outline-none focus:border-indigo-500 transition placeholder-slate-400"
+                      className="flex-1 text-xs text-slate-900 bg-white border border-slate-200 rounded-md p-2.5 outline-none focus:border-indigo-500 transition placeholder-slate-400"
                     />
                     <button
                       type="button"
@@ -647,7 +647,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                       type="checkbox"
                       checked={isFeatured}
                       onChange={(e) => setIsFeatured(e.target.checked)}
-                      className="w-3.5 h-3.5 text-indigo-600 border-slate-350 rounded focus:ring-indigo-500"
+                      className="w-3.5 h-3.5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
                     />
                     Featured ⭐
                   </label>
@@ -656,7 +656,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                       type="checkbox"
                       checked={isTrending}
                       onChange={(e) => setIsTrending(e.target.checked)}
-                      className="w-3.5 h-3.5 text-indigo-600 border-slate-350 rounded focus:ring-indigo-500"
+                      className="w-3.5 h-3.5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
                     />
                     Trending 🔥
                   </label>
@@ -665,7 +665,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                       type="checkbox"
                       checked={isNewArrival}
                       onChange={(e) => setIsNewArrival(e.target.checked)}
-                      className="w-3.5 h-3.5 text-indigo-600 border-slate-350 rounded focus:ring-indigo-500"
+                      className="w-3.5 h-3.5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
                     />
                     New Arrival 🆕
                   </label>
@@ -674,7 +674,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                       type="checkbox"
                       checked={isBestSeller}
                       onChange={(e) => setIsBestSeller(e.target.checked)}
-                      className="w-3.5 h-3.5 text-indigo-600 border-slate-350 rounded focus:ring-indigo-500"
+                      className="w-3.5 h-3.5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
                     />
                     Best Seller 🏆
                   </label>
@@ -1178,7 +1178,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                     type="checkbox"
                     checked={couponEligible}
                     onChange={(e) => setCouponEligible(e.target.checked)}
-                    className="w-4 h-4 text-indigo-600 border-slate-350 rounded focus:ring-indigo-500 cursor-pointer"
+                    className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer"
                   />
                 </div>
 
@@ -1194,7 +1194,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
                       type="checkbox"
                       checked={isFlashSale}
                       onChange={(e) => setIsFlashSale(e.target.checked)}
-                      className="w-4 h-4 text-indigo-600 border-slate-350 rounded focus:ring-indigo-500 cursor-pointer"
+                      className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer"
                     />
                   </div>
 
@@ -1313,7 +1313,7 @@ export default function EditProductForm({ categories, product, initialBrands }: 
             {imagePreviews.length > 0 && (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
                 {imagePreviews.map((preview, idx) => (
-                  <div key={preview} className="aspect-square border border-slate-250 rounded-md relative group overflow-hidden bg-slate-50">
+                  <div key={preview} className="aspect-square border border-slate-200 rounded-md relative group overflow-hidden bg-slate-50">
                     <img src={preview} alt="Upload preview" className="w-full h-full object-cover" />
                     
                     <button

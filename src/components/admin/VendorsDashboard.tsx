@@ -243,7 +243,7 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
                     <td className="p-4">
                       <div className="min-w-0">
                         <span className="text-slate-700 font-semibold block">{v.name}</span>
-                        <span className="text-[10px] text-slate-455 block font-mono">{v.email}</span>
+                        <span className="text-[10px] text-slate-400 block font-mono">{v.email}</span>
                       </div>
                     </td>
 
@@ -310,7 +310,7 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
           </div>
         ) : (
           <div className="p-16 text-center select-none">
-            <div className="w-12 h-12 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-450 mx-auto mb-3 shadow-sm">
+            <div className="w-12 h-12 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3 shadow-sm">
               <Users size={20} />
             </div>
             <h3 className="text-xs font-bold text-slate-700">No merchants listed</h3>
@@ -393,17 +393,17 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
 
                 {/* Daily Sales Chart/List */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[9px] font-bold uppercase text-slate-450 tracking-wider block">Daily Revenue History (Last 7 Days)</span>
+                  <span className="text-[9px] font-bold uppercase text-slate-400 tracking-wider block">Daily Revenue History (Last 7 Days)</span>
                   {selectedVendor.salesHistory && selectedVendor.salesHistory.length > 0 ? (
                     <div className="bg-white border border-slate-200/60 rounded-md overflow-hidden shadow-sm">
-                      <div className="grid grid-cols-3 bg-slate-50 px-3 py-1.5 border-b border-slate-100 text-[9px] font-black text-slate-450 uppercase tracking-wider">
+                      <div className="grid grid-cols-3 bg-slate-50 px-3 py-1.5 border-b border-slate-100 text-[9px] font-black text-slate-400 uppercase tracking-wider">
                         <span>Date</span>
                         <span>Orders</span>
                         <span className="text-right">Revenue</span>
                       </div>
                       <div className="divide-y divide-slate-100 max-h-[140px] overflow-y-auto">
                         {selectedVendor.salesHistory.map((day, idx) => (
-                          <div key={idx} className="grid grid-cols-3 px-3 py-2 text-[11px] font-medium text-slate-650 items-center">
+                          <div key={idx} className="grid grid-cols-3 px-3 py-2 text-[11px] font-medium text-slate-600 items-center">
                             <span className="font-semibold text-slate-700">{day.date}</span>
                             <span>{day.count} orders</span>
                             <span className="text-right text-emerald-600 font-bold">₹{day.sales.toLocaleString("en-IN")}</span>
@@ -420,24 +420,24 @@ export default function VendorsDashboard({ initialVendors }: VendorsDashboardPro
 
                 {/* Listed Products Catalog */}
                 <div className="space-y-1.5 pt-3 border-t border-slate-100">
-                  <span className="text-[9px] font-bold uppercase text-slate-450 tracking-wider block">Listed Products Catalog ({selectedVendor.products ? selectedVendor.products.length : 0})</span>
+                  <span className="text-[9px] font-bold uppercase text-slate-400 tracking-wider block">Listed Products Catalog ({selectedVendor.products ? selectedVendor.products.length : 0})</span>
                   {selectedVendor.products && selectedVendor.products.length > 0 ? (
                     <div className="bg-white border border-slate-200/60 rounded-md overflow-hidden shadow-sm">
-                      <div className="grid grid-cols-4 bg-slate-50 px-3 py-1.5 border-b border-slate-100 text-[9px] font-black text-slate-450 uppercase tracking-wider">
+                      <div className="grid grid-cols-4 bg-slate-50 px-3 py-1.5 border-b border-slate-100 text-[9px] font-black text-slate-400 uppercase tracking-wider">
                         <span className="col-span-2">Product Name</span>
                         <span>SKU / Price</span>
                         <span className="text-right">Stock / Status</span>
                       </div>
                       <div className="divide-y divide-slate-100 max-h-[160px] overflow-y-auto">
                         {selectedVendor.products.map((p, idx) => (
-                          <div key={idx} className="grid grid-cols-4 px-3 py-2 text-[11px] font-medium text-slate-650 items-center">
+                          <div key={idx} className="grid grid-cols-4 px-3 py-2 text-[11px] font-medium text-slate-600 items-center">
                             <span className="col-span-2 font-bold text-slate-700 truncate pr-2">{p.name}</span>
                             <div className="flex flex-col text-left">
                               <span className="text-[9px] text-slate-400 font-mono">{p.sku}</span>
                               <span className="font-bold text-slate-600">₹{parseFloat(p.price).toFixed(2)}</span>
                             </div>
                             <div className="text-right flex flex-col items-end">
-                              <span className="font-bold text-slate-750">{p.stock} units</span>
+                              <span className="font-bold text-slate-700">{p.stock} units</span>
                               <span>
                                 <span className={`px-1.5 py-0.2 rounded-full font-bold text-[8px] uppercase inline-block mt-0.5 ${
                                   p.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"

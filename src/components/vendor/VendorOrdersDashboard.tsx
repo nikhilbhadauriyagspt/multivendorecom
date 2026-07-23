@@ -418,7 +418,7 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                     <MapPin size={13} className="text-indigo-600" />
                     Delivery Address
                   </h3>
-                  <p className="text-xs text-slate-650 leading-relaxed font-semibold">
+                  <p className="text-xs text-slate-600 leading-relaxed font-semibold">
                     {selectedOrder.shippingAddress}
                   </p>
                 </div>
@@ -472,7 +472,7 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                           </div>
                           <a 
                             href={`tel:${deliveryBoys.find(d => d.id === selectedOrder.deliveryBoyId)?.phone || ""}`}
-                            className="p-2 border border-emerald-250 bg-emerald-50/50 rounded hover:bg-emerald-100 text-emerald-700 transition"
+                            className="p-2 border border-emerald-300 bg-emerald-50/50 rounded hover:bg-emerald-100 text-emerald-700 transition"
                           >
                             <Phone size={13} />
                           </a>
@@ -512,7 +512,7 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                       <div className="border border-slate-150 rounded-md overflow-hidden bg-slate-50">
                         <div className="px-3 py-2 bg-[#007e6f]/5 border-b border-slate-150 flex items-center justify-between text-[9px] font-bold text-[#007e6f] uppercase tracking-wider">
                           <span>🛵 Live Rider Map</span>
-                          <span className="text-[8px] text-slate-450 font-mono">GPS Connected</span>
+                          <span className="text-[8px] text-slate-400 font-mono">GPS Connected</span>
                         </div>
                         <div className="w-full h-36 relative">
                           <iframe
@@ -622,7 +622,7 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                     <button
                       onClick={() => handleUpdateStatus(selectedOrder.id, "PAID")}
                       disabled={isPending}
-                      className="w-full py-3 rounded bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-350 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-3 rounded bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       {isPending ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />}
                       Accept & Mark as Paid
@@ -632,7 +632,7 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                     <button
                       onClick={() => handleUpdateStatus(selectedOrder.id, "SHIPPED")}
                       disabled={isPending}
-                      className="w-full py-3 rounded bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-350 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-3 rounded bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       {isPending ? <Loader2 size={14} className="animate-spin" /> : <Truck size={14} />}
                       Mark as Prepared / Out for Delivery
@@ -642,7 +642,7 @@ export default function VendorOrdersDashboard({ initialOrders }: VendorOrdersDas
                     <button
                       onClick={() => handleUpdateStatus(selectedOrder.id, "DELIVERED")}
                       disabled={isPending}
-                      className="w-full py-3 rounded bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-350 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-3 rounded bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       {isPending ? <Loader2 size={14} className="animate-spin" /> : <Package size={14} />}
                       Mark as Handed Over / Delivered

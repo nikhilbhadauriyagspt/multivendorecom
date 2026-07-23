@@ -1332,7 +1332,7 @@ export default function CheckoutPageClient({
                           className={`p-3 border rounded-lg cursor-pointer transition select-none flex flex-col justify-between h-24 ${
                             selectedAddressId === addr.id
                               ? "border-[#007e6f] bg-[#007e6f]/5 text-[#007e6f]"
-                              : "border-slate-250 hover:bg-slate-50 text-slate-650"
+                              : "border-slate-200 hover:bg-slate-50 text-slate-600"
                           }`}
                         >
                           <div className="flex items-center justify-between">
@@ -1516,7 +1516,7 @@ export default function CheckoutPageClient({
                           type="checkbox"
                           checked={saveAddressToProfile}
                           onChange={(e) => setSaveAddressToProfile(e.target.checked)}
-                          className="w-3.5 h-3.5 rounded border-slate-350 text-[#007e6f] focus:ring-[#007e6f] cursor-pointer"
+                          className="w-3.5 h-3.5 rounded border-slate-300 text-[#007e6f] focus:ring-[#007e6f] cursor-pointer"
                         />
                         Save this location address to my profile
                       </label>
@@ -1767,7 +1767,7 @@ export default function CheckoutPageClient({
               <button
                 type="button"
                 onClick={() => setShowMapModal(false)}
-                className="p-1.5 hover:bg-slate-100 rounded text-slate-450 hover:text-slate-700 transition cursor-pointer"
+                className="p-1.5 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-700 transition cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -1790,13 +1790,13 @@ export default function CheckoutPageClient({
                       handleSearchLocation();
                     }
                   }}
-                  className="flex-1 text-xs text-slate-900 bg-white border border-slate-250 rounded-md px-3 py-2 focus:border-[#007e6f] focus:outline-none focus:ring-1 focus:ring-[#007e6f]"
+                  className="flex-1 text-xs text-slate-900 bg-white border border-slate-200 rounded-md px-3 py-2 focus:border-[#007e6f] focus:outline-none focus:ring-1 focus:ring-[#007e6f]"
                 />
                 <button
                   type="button"
                   onClick={handleSearchLocation}
                   disabled={searchingMap}
-                  className="px-4 py-2 bg-[#007e6f] hover:bg-[#00665a] disabled:bg-slate-350 text-white text-xs font-bold rounded-md transition cursor-pointer"
+                  className="px-4 py-2 bg-[#007e6f] hover:bg-[#00665a] disabled:bg-slate-300 text-white text-xs font-bold rounded-md transition cursor-pointer"
                 >
                   {searchingMap ? "Searching..." : "Search"}
                 </button>
@@ -1872,7 +1872,7 @@ export default function CheckoutPageClient({
             {/* Geocoded Address Details preview */}
             <div className="p-4 bg-slate-50 border-t border-slate-150 space-y-3">
               <div className="space-y-1">
-                <span className="text-[8px] font-black uppercase tracking-wider text-slate-450 block">Detected Location Address</span>
+                <span className="text-[8px] font-black uppercase tracking-wider text-slate-400 block">Detected Location Address</span>
                 <p className="text-xs font-bold text-slate-700 leading-normal line-clamp-2">
                   {geoAddress || "Detecting address pin position..."}
                 </p>
@@ -1880,11 +1880,11 @@ export default function CheckoutPageClient({
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-450 block">City</span>
+                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-400 block">City</span>
                   <span className="font-extrabold text-slate-700">{geoCity || "Auto-detecting"}</span>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-450 block">Pincode</span>
+                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-400 block">Pincode</span>
                   <span className="font-extrabold text-slate-700">{geoPincode || "Auto-detecting"}</span>
                 </div>
               </div>
@@ -1902,7 +1902,7 @@ export default function CheckoutPageClient({
                   setShowMapModal(false);
                 }}
                 disabled={!geoAddress}
-                className="w-full py-3 bg-[#007e6f] hover:bg-[#006357] disabled:bg-slate-350 text-white text-xs font-black uppercase tracking-wider rounded-lg shadow transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-3 bg-[#007e6f] hover:bg-[#006357] disabled:bg-slate-300 text-white text-xs font-black uppercase tracking-wider rounded-lg shadow transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Check size={14} />
                 Confirm and Apply Location

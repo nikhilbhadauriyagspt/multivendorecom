@@ -1407,7 +1407,7 @@ export default function ShopPageClient({
 
                     <button
                       onClick={() => handleUpdateQuantity(item.productId, item.variantSize, -item.quantity)}
-                      className="absolute top-2 right-2 text-slate-350 hover:text-rose-600 transition cursor-pointer"
+                      className="absolute top-2 right-2 text-slate-300 hover:text-rose-600 transition cursor-pointer"
                       title="Remove product"
                     >
                       <X size={13} />
@@ -1807,7 +1807,7 @@ function ProductDetailModal({
 
             <div className="space-y-1">
               <span className="text-[9px] font-bold uppercase text-slate-400 tracking-wider block">Description</span>
-              <p className="text-xs text-slate-650 leading-relaxed max-h-[80px] overflow-y-auto">
+              <p className="text-xs text-slate-600 leading-relaxed max-h-[80px] overflow-y-auto">
                 {product.description || "No description details set for listing."}
               </p>
             </div>
@@ -1819,7 +1819,7 @@ function ProductDetailModal({
                 <div className="grid grid-cols-2 gap-1.5 text-xs max-h-[80px] overflow-y-auto">
                   {attrs.filter(attr => !["dietarytag", "cookingtime", "spicelevel", "producttype"].includes(attr.label.toLowerCase())).map((attr, idx) => (
                     <div key={idx} className="bg-slate-50 border border-slate-100 p-1.5 rounded">
-                      <span className="text-[8px] font-bold text-slate-450 uppercase block leading-none">
+                      <span className="text-[8px] font-bold text-slate-400 uppercase block leading-none">
                         {attr.label.replace(/([A-Z])/g, ' $1').trim()}
                       </span>
                       <span className="font-semibold text-slate-700 mt-0.5 block truncate">{attr.value}</span>

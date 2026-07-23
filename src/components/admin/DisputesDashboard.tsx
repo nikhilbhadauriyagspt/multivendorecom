@@ -155,7 +155,7 @@ export default function DisputesDashboard({ initialDisputes }: DisputesDashboard
                             <button
                               onClick={() => handleResolve(dispute.id, "APPROVED")}
                               disabled={isPending}
-                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-350 text-white text-[10px] font-bold rounded shadow-xs transition flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-[10px] font-bold rounded shadow-xs transition flex items-center gap-1 cursor-pointer"
                             >
                               {isPending ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
                               Approve
@@ -163,7 +163,7 @@ export default function DisputesDashboard({ initialDisputes }: DisputesDashboard
                             <button
                               onClick={() => handleResolve(dispute.id, "REJECTED")}
                               disabled={isPending}
-                              className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-350 text-white text-[10px] font-bold rounded shadow-xs transition flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-[10px] font-bold rounded shadow-xs transition flex items-center gap-1 cursor-pointer"
                             >
                               {isPending ? <Loader2 size={10} className="animate-spin" /> : <X size={10} />}
                               Reject

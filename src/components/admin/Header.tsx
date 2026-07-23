@@ -376,7 +376,7 @@ export default function Header({ session, initialNotifications = [] }: HeaderPro
 
             <button 
               onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-              className="text-slate-350 hover:text-slate-500 p-0.5 hover:bg-slate-55 rounded transition absolute right-2.5 top-2.5 cursor-pointer"
+              className="text-slate-300 hover:text-slate-500 p-0.5 hover:bg-slate-55 rounded transition absolute right-2.5 top-2.5 cursor-pointer"
             >
               <X size={13} />
             </button>

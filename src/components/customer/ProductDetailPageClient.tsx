@@ -585,7 +585,7 @@ export default function ProductDetailPageClient({
               {/* Variants sizes options list */}
               {parsedVariants.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase text-slate-450 tracking-wider block">Available Options / Sizes</span>
+                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider block">Available Options / Sizes</span>
                   <div className="flex flex-wrap gap-2.5">
                     {parsedVariants.map((v) => (
                       <button
@@ -595,7 +595,7 @@ export default function ProductDetailPageClient({
                         className={`px-3 py-2 text-xs font-bold rounded-lg border transition duration-150 flex items-center gap-1.5 cursor-pointer ${
                           selectedSize === v.size
                             ? "bg-[#007e6f] border-[#007e6f] text-white font-extrabold shadow-sm"
-                            : "bg-white border-slate-200 text-slate-650 hover:bg-slate-50"
+                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
                         }`}
                       >
                         {selectedSize === v.size && <Check size={11} />}
@@ -670,7 +670,7 @@ export default function ProductDetailPageClient({
               <button
                 type="button"
                 onClick={() => handleToggleWishlist(product)}
-                className="w-12 h-12 rounded-xl border border-slate-200 hover:border-rose-200 hover:bg-rose-50/30 text-slate-450 hover:text-rose-600 flex items-center justify-center transition cursor-pointer select-none"
+                className="w-12 h-12 rounded-xl border border-slate-200 hover:border-rose-200 hover:bg-rose-50/30 text-slate-400 hover:text-rose-600 flex items-center justify-center transition cursor-pointer select-none"
                 title={wishlistIds.includes(product.id) ? "Remove from Wishlist" : "Add to Wishlist"}
               >
                 <Heart 
@@ -687,11 +687,11 @@ export default function ProductDetailPageClient({
         <section className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
           
           {/* Tabs header list */}
-          <div className="flex border-b border-slate-250/50 bg-slate-50 select-none">
+          <div className="flex border-b border-slate-200/50 bg-slate-50 select-none">
             <button
               onClick={() => setActiveTab("description")}
               className={`px-6 py-4.5 text-xs font-black uppercase tracking-wider transition ${
-                activeTab === "description" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-450 hover:bg-slate-100"
+                activeTab === "description" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-400 hover:bg-slate-100"
               }`}
             >
               Description Details
@@ -699,7 +699,7 @@ export default function ProductDetailPageClient({
             <button
               onClick={() => setActiveTab("specs")}
               className={`px-6 py-4.5 text-xs font-black uppercase tracking-wider transition ${
-                activeTab === "specs" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-450 hover:bg-slate-100"
+                activeTab === "specs" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-400 hover:bg-slate-100"
               }`}
             >
               Specifications ({parsedAttributes.length})
@@ -707,7 +707,7 @@ export default function ProductDetailPageClient({
             <button
               onClick={() => setActiveTab("seller")}
               className={`px-6 py-4.5 text-xs font-black uppercase tracking-wider transition ${
-                activeTab === "seller" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-450 hover:bg-slate-100"
+                activeTab === "seller" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-400 hover:bg-slate-100"
               }`}
             >
               Seller Hub Info
@@ -715,7 +715,7 @@ export default function ProductDetailPageClient({
             <button
               onClick={() => setActiveTab("reviews")}
               className={`px-6 py-4.5 text-xs font-black uppercase tracking-wider transition ${
-                activeTab === "reviews" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-450 hover:bg-slate-100"
+                activeTab === "reviews" ? "bg-white border-t-2 border-t-[#007e6f] text-slate-800" : "text-slate-400 hover:bg-slate-100"
               }`}
             >
               Ratings & Reviews ({reviews.length})
@@ -727,7 +727,7 @@ export default function ProductDetailPageClient({
             {activeTab === "description" && (
               <div className="space-y-4 max-w-3xl">
                 <h3 className="font-extrabold text-slate-800 text-sm">Product Overview</h3>
-                <p className="text-xs text-slate-650 leading-relaxed font-medium whitespace-pre-line">
+                <p className="text-xs text-slate-600 leading-relaxed font-medium whitespace-pre-line">
                   {product.description || "No description text details provided for this catalog listing. Detailed usage highlights are available on brand guides."}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
@@ -746,14 +746,14 @@ export default function ProductDetailPageClient({
             {activeTab === "specs" && (
               <div className="max-w-xl">
                 {parsedAttributes.length > 0 ? (
-                  <table className="w-full text-xs font-medium text-slate-650 border border-slate-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-xs font-medium text-slate-600 border border-slate-200 rounded-lg overflow-hidden">
                     <tbody>
                       {parsedAttributes.map((attr, idx) => (
                         <tr key={idx} className={idx % 2 === 0 ? "bg-slate-50" : "bg-white"}>
                           <td className="px-4 py-3 font-extrabold text-slate-500 uppercase text-[9px] tracking-wider border-r border-slate-200/50 w-1/3">
                             {attr.label.replace(/([A-Z])/g, ' $1').trim()}
                           </td>
-                          <td className="px-4 py-3 font-bold text-slate-850">
+                          <td className="px-4 py-3 font-bold text-slate-800">
                             {attr.value}
                           </td>
                         </tr>
@@ -779,7 +779,7 @@ export default function ProductDetailPageClient({
                     <span className="text-[9px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-black tracking-wider uppercase mt-0.5 inline-block">VERIFIED SELLER</span>
                   </div>
                 </div>
-                <p className="text-xs text-slate-650 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   {activeVendor?.description || "This store is an approved vendor of the MultiMarket Network, delivering high quality genuine products directly to customers."}
                 </p>
                 <a
@@ -898,7 +898,7 @@ export default function ProductDetailPageClient({
 
                 {/* 3. List of Reviews */}
                 <div className="border-t border-slate-100 pt-6 space-y-4">
-                  <h3 className="font-extrabold text-slate-850 text-sm">Customer Comments ({reviews.length})</h3>
+                  <h3 className="font-extrabold text-slate-800 text-sm">Customer Comments ({reviews.length})</h3>
                   
                   {reviews.length > 0 ? (
                     <div className="divide-y divide-slate-100 space-y-4">
@@ -950,7 +950,7 @@ export default function ProductDetailPageClient({
         {relatedProducts.length > 0 && (
           <section className="space-y-5">
             <div>
-              <h2 className="text-lg font-black text-slate-850 tracking-tight flex items-center gap-1.5 uppercase">
+              <h2 className="text-lg font-black text-slate-800 tracking-tight flex items-center gap-1.5 uppercase">
                 <Sparkles size={16} className="text-amber-500" />
                 Related Deals in {product.categoryName}
               </h2>
@@ -1019,7 +1019,7 @@ export default function ProductDetailPageClient({
               <h3 className="text-base font-black text-slate-800 uppercase tracking-wider mb-1.5">
                 {authMode === "login" ? "Sign In to MultiMarket" : "Create MultiMarket Account"}
               </h3>
-              <p className="text-[11px] text-slate-455 font-semibold mb-4 leading-normal">
+              <p className="text-[11px] text-slate-400 font-semibold mb-4 leading-normal">
                 Access your user panel, manage repeat shopping checkouts, and track package deliveries.
               </p>
 
@@ -1287,7 +1287,7 @@ export default function ProductDetailPageClient({
 
                     <button
                       onClick={() => handleUpdateQuantity(item.productId, item.variantSize, -item.quantity)}
-                      className="absolute top-2 right-2 text-slate-350 hover:text-rose-600 transition cursor-pointer"
+                      className="absolute top-2 right-2 text-slate-300 hover:text-rose-600 transition cursor-pointer"
                     >
                       <X size={13} />
                     </button>

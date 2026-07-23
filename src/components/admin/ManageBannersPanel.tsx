@@ -355,7 +355,7 @@ export default function ManageBannersPanel({ initialBanners, products }: ManageB
             {imagePreview && (
               <div className="aspect-[4/1] w-full rounded border overflow-hidden relative shadow bg-slate-50 max-h-48">
                 <img src={imagePreview} alt="Selected Banner preview" className="w-full h-full object-cover" />
-                <span className="absolute top-2.5 left-2.5 bg-indigo-650 text-white font-bold text-[8px] px-2 py-0.5 rounded shadow">
+                <span className="absolute top-2.5 left-2.5 bg-indigo-600 text-white font-bold text-[8px] px-2 py-0.5 rounded shadow">
                   RATIO PREVIEW
                 </span>
               </div>
@@ -427,7 +427,7 @@ export default function ManageBannersPanel({ initialBanners, products }: ManageB
                   <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">{b.subtitle || "No caption subtitle set."}</p>
                   
                   {/* Target redirect link */}
-                  <span className="text-[10px] text-indigo-650 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded font-bold inline-block mt-2">
+                  <span className="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded font-bold inline-block mt-2">
                     Link: {b.link}
                   </span>
                 </div>

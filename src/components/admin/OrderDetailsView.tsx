@@ -559,9 +559,9 @@ export default function OrderDetailsView({ initialOrder, deliveryBoys }: OrderDe
                   />
                 ) : (
                   <div className="w-full h-full bg-slate-950 flex flex-col items-center justify-center text-slate-500 space-y-2 p-4 text-center">
-                    <Navigation size={24} className="text-slate-750 animate-pulse" />
+                    <Navigation size={24} className="text-slate-700 animate-pulse" />
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Awaiting Rider GPS Coordinates</p>
-                    <p className="text-[10px] text-slate-650 max-w-xs leading-normal">
+                    <p className="text-[10px] text-slate-600 max-w-xs leading-normal">
                       {order.status === "SHIPPED"
                         ? "🛵 Rider is in transit. Live GPS coordinates will appear as soon as the rider client broadcasts location pings."
                         : "Assign an active delivery partner and change status to Out For Delivery to initiate map location tracking."}
@@ -676,7 +676,7 @@ export default function OrderDetailsView({ initialOrder, deliveryBoys }: OrderDe
                   <div className="absolute -left-[20px] top-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
                   <div className="text-xs">
                     <strong className="text-slate-800 font-bold block">Package Packed & Dispatched</strong>
-                    <span className="text-[10px] text-slate-450 mt-0.5 block">Handed over to {order.courierName}</span>
+                    <span className="text-[10px] text-slate-400 mt-0.5 block">Handed over to {order.courierName}</span>
                     <span className="text-[9px] text-slate-400 font-mono mt-0.5 block">AWB: {order.trackingId}</span>
                   </div>
                 </div>
@@ -686,7 +686,7 @@ export default function OrderDetailsView({ initialOrder, deliveryBoys }: OrderDe
                   <div className="absolute -left-[20px] top-0.5 w-3 h-3 rounded-full bg-indigo-500 ring-4 ring-indigo-100" />
                   <div className="text-xs">
                     <strong className="text-slate-800 font-bold block">In Transit (National Cargo Hub)</strong>
-                    <span className="text-[10px] text-slate-455 mt-0.5 block">Shipment sorted at logistics hub.</span>
+                    <span className="text-[10px] text-slate-400 mt-0.5 block">Shipment sorted at logistics hub.</span>
                   </div>
                 </div>
 

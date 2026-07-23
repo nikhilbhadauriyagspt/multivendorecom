@@ -133,8 +133,8 @@ export default function VendorHeader({ session, storeName }: VendorHeaderProps) 
             onClick={toggleSound}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs font-bold transition-all shadow-xs cursor-pointer ${
               soundEnabled
-                ? "border-emerald-250 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                : "border-slate-250 bg-slate-50 text-slate-650 hover:bg-slate-100"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
             }`}
             title={soundEnabled ? "Mute New Order Sounds" : "Unmute New Order Sounds"}
           >
@@ -173,11 +173,11 @@ export default function VendorHeader({ session, storeName }: VendorHeaderProps) 
             </div>
             <div className="flex-1 min-w-0 pr-4">
               <h4 className="text-xs font-extrabold tracking-wide uppercase text-indigo-400">{toast.title}</h4>
-              <p className="text-[10px] text-slate-350 leading-relaxed font-semibold mt-1">{toast.message}</p>
+              <p className="text-[10px] text-slate-300 leading-relaxed font-semibold mt-1">{toast.message}</p>
             </div>
             <button
               onClick={() => removeToast(toast.id)}
-              className="text-slate-450 hover:text-white transition p-1 cursor-pointer"
+              className="text-slate-400 hover:text-white transition p-1 cursor-pointer"
             >
               <X size={14} />
             </button>

@@ -175,7 +175,7 @@ export default async function VendorAnalyticsPage() {
             </svg>
           </div>
 
-          <p className="text-[10px] text-slate-450 text-center leading-normal">
+          <p className="text-[10px] text-slate-400 text-center leading-normal">
             💡 Charts represent store delivery margins post-commission processing. Performance aggregates recalculate instantly as orders complete.
           </p>
         </div>

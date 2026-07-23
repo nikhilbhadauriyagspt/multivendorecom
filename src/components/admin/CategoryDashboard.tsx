@@ -334,7 +334,7 @@ export default function CategoryDashboard({
 
             {/* Level Filter Dropdown */}
             <div className="relative w-full sm:w-44 flex items-center gap-1.5">
-              <Filter size={12} className="text-slate-450 hidden xs:inline" />
+              <Filter size={12} className="text-slate-400 hidden xs:inline" />
               <select
                 value={selectedLevel}
                 onChange={(e) => setSelectedLevel(e.target.value)}

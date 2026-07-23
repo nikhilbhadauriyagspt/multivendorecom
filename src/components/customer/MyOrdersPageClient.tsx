@@ -444,7 +444,7 @@ export default function MyOrdersPageClient({
                                     </div>
                                   </div>
                                   {order.estimatedDelivery && (
-                                    <span className="text-[10px] text-slate-450 font-bold bg-white border border-slate-200 px-2 py-0.5 rounded">
+                                    <span className="text-[10px] text-slate-400 font-bold bg-white border border-slate-200 px-2 py-0.5 rounded">
                                       Est. Delivery: {new Date(order.estimatedDelivery).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                                     </span>
                                   )}
@@ -464,7 +464,7 @@ export default function MyOrdersPageClient({
                                     Copy AWB ID
                                   </button>
                                 </div>
-                                <p className="text-[10px] text-slate-450 leading-relaxed bg-white border border-slate-150 p-2.5 rounded-md">
+                                <p className="text-[10px] text-slate-400 leading-relaxed bg-white border border-slate-150 p-2.5 rounded-md">
                                   ℹ️ Your shipment is in transit via third-party logistics hub. Use the copied AWB Number to trace detailed shipment milestones on the courier partner's portal.
                                 </p>
                               </div>
@@ -554,7 +554,7 @@ export default function MyOrdersPageClient({
             </div>
             <div>
               <span className="font-bold text-slate-400 uppercase text-[10px] block">Shipping Address</span>
-              <p className="text-slate-650 mt-1 leading-relaxed">{activeInvoiceOrder.shippingAddress}</p>
+              <p className="text-slate-600 mt-1 leading-relaxed">{activeInvoiceOrder.shippingAddress}</p>
             </div>
           </div>
 
@@ -683,7 +683,7 @@ export default function MyOrdersPageClient({
               <button
                 type="submit"
                 disabled={isReviewPending}
-                className="w-full py-2.5 bg-[#007e6f] hover:bg-[#00665a] disabled:bg-slate-350 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2.5 bg-[#007e6f] hover:bg-[#00665a] disabled:bg-slate-300 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {isReviewPending ? (
                   <Loader2 size={13} className="animate-spin" />

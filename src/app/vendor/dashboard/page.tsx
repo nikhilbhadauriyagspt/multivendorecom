@@ -218,7 +218,7 @@ export default async function VendorDashboardPage() {
                         key={i}
                         size={11}
                         fill={i < r.rating ? "currentColor" : "none"}
-                        className={i < r.rating ? "text-amber-500 fill-amber-500" : "text-slate-250"}
+                        className={i < r.rating ? "text-amber-500 fill-amber-500" : "text-slate-200"}
                       />
                     ))}
                   </div>
@@ -243,7 +243,7 @@ export default async function VendorDashboardPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 text-slate-400 text-xs select-none border border-dashed border-slate-250/50 rounded-lg">
+            <div className="text-center py-10 text-slate-400 text-xs select-none border border-dashed border-slate-200/50 rounded-lg">
               No product reviews received yet.
             </div>
           )}

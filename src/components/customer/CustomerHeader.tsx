@@ -210,7 +210,7 @@ export default function CustomerHeader({
               {/* Category Matches */}
               {searchSuggestions.categories.length > 0 && (
                 <div className="p-3.5 border-b border-slate-100/80 bg-slate-50/30">
-                  <span className="text-[9px] font-black text-slate-450 uppercase tracking-widest block mb-2 flex items-center gap-1">
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2 flex items-center gap-1">
                     <Layers size={10} className="text-[#007e6f]" /> Matching Categories
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -232,7 +232,7 @@ export default function CustomerHeader({
               {/* Sellers Matches */}
               {searchSuggestions.vendors.length > 0 && (
                 <div className="p-3.5 border-b border-slate-100/80">
-                  <span className="text-[9px] font-black text-slate-450 uppercase tracking-widest block mb-2 flex items-center gap-1">
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2 flex items-center gap-1">
                     <Store size={10} className="text-amber-600" /> Stores / Sellers
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export default function CustomerHeader({
               {/* Product Matches with Thumbnails */}
               {searchSuggestions.products.length > 0 && (
                 <div className="p-3.5">
-                  <span className="text-[9px] font-black text-slate-455 uppercase tracking-widest block mb-2 flex items-center gap-1">
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2 flex items-center gap-1">
                     <ShoppingBag size={10} className="text-indigo-600" /> Products Match
                   </span>
                   <div className="divide-y divide-slate-100">
@@ -314,7 +314,7 @@ export default function CustomerHeader({
               </div>
               <div className="leading-tight hidden sm:block">
                 <span className="text-[10px] text-slate-400 block font-medium uppercase tracking-wider">Account</span>
-                <span className="text-xs font-extrabold text-slate-850 block flex items-center gap-0.5 uppercase tracking-wide">
+                <span className="text-xs font-extrabold text-slate-800 block flex items-center gap-0.5 uppercase tracking-wide">
                   {session ? session.name.split(" ")[0] : "log in"}
                   <ChevronDown size={10} className="text-slate-400" />
                 </span>
@@ -331,7 +331,7 @@ export default function CustomerHeader({
                     </div>
 
                     {session.role === "ADMIN" && (
-                      <a href="/admin" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-655 hover:bg-slate-50 hover:text-indigo-650 rounded transition">
+                      <a href="/admin" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-655 hover:bg-slate-50 hover:text-indigo-600 rounded transition">
                         <LayoutDashboard size={14} />
                         Admin Console
                       </a>

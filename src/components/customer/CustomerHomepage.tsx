@@ -961,7 +961,7 @@ export default function CustomerHomepage({
               <Clock3 className="text-[#007e6f] animate-pulse" size={20} />
               <div>
                 <h3 className="text-lg font-extrabold text-slate-800">Fresh Listings / New Arrivals</h3>
-                <p className="text-slate-450 text-xs mt-0.5 font-medium">Newly listed products from verified marketplace vendors.</p>
+                <p className="text-slate-400 text-xs mt-0.5 font-medium">Newly listed products from verified marketplace vendors.</p>
               </div>
             </div>
             <a 
@@ -1069,13 +1069,13 @@ export default function CustomerHomepage({
 
       {/* NEW DYNAMIC SECTION 4: FEATURED CATALOGUE */}
       {featuredProducts.length > 0 && (
-        <section id="featured-choices" className="px-6 sm:px-8 py-6 space-y-4 max-w-[1600px] w-full mx-auto border-t border-slate-250/25 mt-4">
+        <section id="featured-choices" className="px-6 sm:px-8 py-6 space-y-4 max-w-[1600px] w-full mx-auto border-t border-slate-200/25 mt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="text-indigo-600 animate-pulse" size={20} />
               <div>
                 <h3 className="text-lg font-extrabold text-slate-800">Featured Premium Choices</h3>
-                <p className="text-slate-455 text-xs mt-0.5 font-medium">Handpicked premium products from verified marketplace stores.</p>
+                <p className="text-slate-400 text-xs mt-0.5 font-medium">Handpicked premium products from verified marketplace stores.</p>
               </div>
             </div>
             <a 
@@ -1117,13 +1117,13 @@ export default function CustomerHomepage({
 
       {/* NEW DYNAMIC SECTION 5: TRENDING COLLECTIONS */}
       {trendingProducts.length > 0 && (
-        <section id="trending-now" className="px-6 sm:px-8 py-6 space-y-4 max-w-[1600px] w-full mx-auto border-t border-slate-250/25 mt-4">
+        <section id="trending-now" className="px-6 sm:px-8 py-6 space-y-4 max-w-[1600px] w-full mx-auto border-t border-slate-200/25 mt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Flame className="text-rose-600 animate-pulse" size={20} />
               <div>
                 <h3 className="text-lg font-extrabold text-slate-800">Trending Now / Hot Selling</h3>
-                <p className="text-slate-455 text-xs mt-0.5 font-medium">Popular products with high customer engagement and reviews this week.</p>
+                <p className="text-slate-400 text-xs mt-0.5 font-medium">Popular products with high customer engagement and reviews this week.</p>
               </div>
             </div>
             <a 
@@ -1166,13 +1166,13 @@ export default function CustomerHomepage({
 
       {/* NEW DYNAMIC SECTION 6: BEST SELLING GRID */}
       {bestSellerProducts.length > 0 && (
-        <section id="best-sellers" className="px-6 sm:px-8 py-6 space-y-4 max-w-[1600px] w-full mx-auto border-t border-slate-250/25 mt-4">
+        <section id="best-sellers" className="px-6 sm:px-8 py-6 space-y-4 max-w-[1600px] w-full mx-auto border-t border-slate-200/25 mt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Trophy className="text-amber-500 animate-bounce" size={20} />
               <div>
                 <h3 className="text-lg font-extrabold text-slate-800">No. 1 Best Sellers</h3>
-                <p className="text-slate-455 text-xs mt-0.5 font-medium">Top selling items with maximum buyer ratings and repeat purchase orders.</p>
+                <p className="text-slate-400 text-xs mt-0.5 font-medium">Top selling items with maximum buyer ratings and repeat purchase orders.</p>
               </div>
             </div>
             <a 
@@ -1390,7 +1390,7 @@ export default function CustomerHomepage({
                   className={`px-5 py-2.5 rounded-full border text-xs font-bold transition flex items-center gap-2 cursor-pointer flex-shrink-0 ${
                     isSel
                       ? "bg-indigo-50 border-[#007e6f] text-[#007e6f] ring-2 ring-[#007e6f]/5"
-                      : "bg-white border-slate-200 text-slate-655 hover:bg-slate-50 hover:border-slate-350"
+                      : "bg-white border-slate-200 text-slate-655 hover:bg-slate-50 hover:border-slate-300"
                   }`}
                 >
                   <Tag size={12} className={isSel ? "text-[#007e6f]" : "text-slate-400"} />
@@ -1403,7 +1403,7 @@ export default function CustomerHomepage({
       )}
 
       {/* UPGRADE SECTION 4: NEWSLETTER SUBSCRIBE */}
-      <section className="bg-slate-900 text-white py-14 px-6 sm:px-8 border-t border-slate-850">
+      <section className="bg-slate-900 text-white py-14 px-6 sm:px-8 border-t border-slate-800">
         <div className="max-w-4xl mx-auto text-center space-y-4 select-none">
           <div className="w-12 h-12 rounded-full bg-[#007e6f]/20 text-[#007e6f] flex items-center justify-center mx-auto mb-2 shadow-inner">
             <Mail size={22} />
@@ -1413,7 +1413,7 @@ export default function CustomerHomepage({
             Subscribe to our newsletter to receive exclusive coupon codes, seasonal sales, new vendor promotions, and custom e-commerce offers.
           </p>
           
-          <div className="flex flex-col sm:flex-row max-w-md mx-auto overflow-hidden rounded-full border border-slate-800 focus-within:border-[#007e6f] bg-slate-850 p-1.5 mt-4 gap-2 sm:gap-0">
+          <div className="flex flex-col sm:flex-row max-w-md mx-auto overflow-hidden rounded-full border border-slate-800 focus-within:border-[#007e6f] bg-slate-800 p-1.5 mt-4 gap-2 sm:gap-0">
             <input
               type="email"
               placeholder="Enter your email address..."
@@ -1472,7 +1472,7 @@ export default function CustomerHomepage({
                       <span className="text-[10px] text-slate-400 font-bold bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded">
                         Option: {item.variantSize}
                       </span>
-                      <span className="text-[9px] text-slate-455 font-medium">by {item.vendorName}</span>
+                      <span className="text-[9px] text-slate-400 font-medium">by {item.vendorName}</span>
                     </div>
                     
                     <span className="font-extrabold text-xs text-slate-800 block pt-0.5">₹{item.price * item.quantity}</span>
@@ -1497,7 +1497,7 @@ export default function CustomerHomepage({
               ))
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-center select-none py-20 text-slate-400 space-y-3">
-                <ShoppingBag size={36} className="text-slate-350" />
+                <ShoppingBag size={36} className="text-slate-300" />
                 <div>
                   <h5 className="font-bold text-xs text-slate-600">Your Shopping Cart is Empty</h5>
                   <p className="text-[10px] mt-0.5 max-w-[200px] mx-auto text-slate-400">Add products from the categories grid or list to configure checkout details.</p>
@@ -1634,7 +1634,7 @@ export default function CustomerHomepage({
                       className={`flex-1 text-center pb-2 text-[11px] font-bold transition select-none cursor-pointer ${
                         loginMode === "phone"
                           ? "text-[#007e6f] border-b-2 border-[#007e6f]"
-                          : "text-slate-400 hover:text-slate-650"
+                          : "text-slate-400 hover:text-slate-600"
                       }`}
                     >
                       Phone & OTP
@@ -1648,7 +1648,7 @@ export default function CustomerHomepage({
                       className={`flex-1 text-center pb-2 text-[11px] font-bold transition select-none cursor-pointer ${
                         loginMode === "email"
                           ? "text-[#007e6f] border-b-2 border-[#007e6f]"
-                          : "text-slate-400 hover:text-slate-650"
+                          : "text-slate-400 hover:text-slate-600"
                       }`}
                     >
                       Email & Password
@@ -1699,7 +1699,7 @@ export default function CustomerHomepage({
                         <div className="space-y-1">
                           <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Verification Code (OTP)</label>
                           <div className="relative">
-                            <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-450 pointer-events-none">
+                            <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                               <Lock size={13} />
                             </span>
                             <input
@@ -1720,7 +1720,7 @@ export default function CustomerHomepage({
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Email Address</label>
                         <div className="relative">
-                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-455 pointer-events-none">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                             <Mail size={13} />
                           </span>
                           <input
@@ -1737,7 +1737,7 @@ export default function CustomerHomepage({
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Password</label>
                         <div className="relative">
-                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-455 pointer-events-none">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                             <Lock size={13} />
                           </span>
                           <input
@@ -1772,7 +1772,7 @@ export default function CustomerHomepage({
                   </button>
 
                   <div className="text-center pt-2 select-none font-sans">
-                    <span className="text-[10px] text-slate-450 font-semibold">
+                    <span className="text-[10px] text-slate-400 font-semibold">
                       New to MultiMarket?{" "}
                       <button
                         type="button"
@@ -1796,7 +1796,7 @@ export default function CustomerHomepage({
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Email Address</label>
                         <div className="relative">
-                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-450 pointer-events-none">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                             <Mail size={13} />
                           </span>
                           <input
@@ -1843,7 +1843,7 @@ export default function CustomerHomepage({
                           value={regOtp}
                           onChange={(e) => setRegOtp(e.target.value)}
                           placeholder="e.g. 123456"
-                          className="w-full text-center text-sm font-black tracking-widest text-slate-900 bg-indigo-50/50 border border-indigo-200 rounded-md py-2 outline-none focus:border-indigo-550 transition placeholder-slate-350"
+                          className="w-full text-center text-sm font-black tracking-widest text-slate-900 bg-indigo-50/50 border border-indigo-200 rounded-md py-2 outline-none focus:border-indigo-550 transition placeholder-slate-300"
                         />
                       </div>
 
@@ -1862,7 +1862,7 @@ export default function CustomerHomepage({
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Phone (Optional)</label>
                         <div className="relative">
-                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-455 pointer-events-none">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                             <Phone size={13} />
                           </span>
                           <input
@@ -1878,7 +1878,7 @@ export default function CustomerHomepage({
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Choose Password</label>
                         <div className="relative">
-                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-455 pointer-events-none">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                             <Lock size={13} />
                           </span>
                           <input
@@ -2328,7 +2328,7 @@ function ProductCard({
   }, [cart, product.id, selectedSize]);
 
   return (
-    <div className="bg-white border border-slate-200/50 rounded-md overflow-hidden hover:border-slate-350 transition duration-300 flex flex-col justify-between">
+    <div className="bg-white border border-slate-200/50 rounded-md overflow-hidden hover:border-slate-300 transition duration-300 flex flex-col justify-between">
       
       {/* Product Image */}
       <div 
@@ -2419,7 +2419,7 @@ function ProductCard({
               ))}
             </div>
           ) : (
-            <div className="flex items-center gap-1 pt-0.5 text-xs text-slate-455 font-medium">
+            <div className="flex items-center gap-1 pt-0.5 text-xs text-slate-400 font-medium">
               <Truck size={12} className="text-emerald-500" />
               <span>Standard delivery eligible</span>
             </div>
@@ -3167,7 +3167,7 @@ function DiscountCard({
   }, [currentPrice, currentComparePrice]);
 
   return (
-    <div className="bg-rose-50/5 border border-rose-250 rounded-xl overflow-hidden hover:border-rose-450 transition flex flex-col justify-between select-none relative h-full">
+    <div className="bg-rose-50/5 border border-rose-300 rounded-xl overflow-hidden hover:border-rose-450 transition flex flex-col justify-between select-none relative h-full">
       <div className="absolute top-3 left-3 bg-red-600 text-white font-black text-[10px] w-12 h-12 rounded-full flex flex-col items-center justify-center border border-red-500 transform -rotate-12 z-10 select-none">
         <span>-{pctOff}%</span>
         <span className="text-[7px] uppercase font-bold tracking-tight">OFF</span>
@@ -3315,7 +3315,7 @@ function NewArrivalCard({
   }, [cart, product.id, selectedSize]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-350 transition duration-300 flex flex-col justify-between select-none relative h-full">
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition duration-300 flex flex-col justify-between select-none relative h-full">
       <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden pointer-events-none z-10">
         <div className="absolute top-2.5 -right-6 w-24 bg-blue-600 text-white font-extrabold text-[8px] text-center py-0.5 uppercase tracking-wider transform rotate-45 shadow-sm">
           NEW
@@ -3552,7 +3552,7 @@ function CategoryProductCard({
             <select
               value={selectedSize}
               onChange={(e) => setSelectedSize(e.target.value)}
-              className="text-[9px] font-bold text-slate-700 bg-white border border-slate-250 rounded px-1.5 py-0.5 focus:border-[#007e6f] focus:outline-none"
+              className="text-[9px] font-bold text-slate-700 bg-white border border-slate-200 rounded px-1.5 py-0.5 focus:border-[#007e6f] focus:outline-none"
             >
               {variants.map((v) => (
                 <option key={v.size} value={v.size}>

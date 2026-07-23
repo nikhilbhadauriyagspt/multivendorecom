@@ -613,7 +613,7 @@ export default function SettingsDashboard({ initialSettings, initialCoupons }: S
                       <div className={`p-1.5 rounded ${isCodActive ? "bg-[#007e6f]/10 text-[#007e6f]" : "bg-slate-100 text-slate-505"}`}>
                         <DollarSign size={16} />
                       </div>
-                      <span className={`text-[8px] font-black px-1.5 py-0.5 rounded tracking-wider uppercase ${isCodActive ? "bg-emerald-600 text-white" : "bg-slate-250 text-slate-600"}`}>
+                      <span className={`text-[8px] font-black px-1.5 py-0.5 rounded tracking-wider uppercase ${isCodActive ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"}`}>
                         {isCodActive ? "ENABLED" : "DISABLED"}
                       </span>
                     </div>
@@ -638,7 +638,7 @@ export default function SettingsDashboard({ initialSettings, initialCoupons }: S
                       <div className={`p-1.5 rounded ${isRazorpayActive ? "bg-[#007e6f]/10 text-[#007e6f]" : "bg-slate-100 text-slate-505"}`}>
                         <CreditCard size={16} />
                       </div>
-                      <span className={`text-[8px] font-black px-1.5 py-0.5 rounded tracking-wider uppercase ${isRazorpayActive ? "bg-[#007e6f] text-white" : "bg-slate-250 text-slate-600"}`}>
+                      <span className={`text-[8px] font-black px-1.5 py-0.5 rounded tracking-wider uppercase ${isRazorpayActive ? "bg-[#007e6f] text-white" : "bg-slate-200 text-slate-600"}`}>
                         {isRazorpayActive ? "ENABLED" : "DISABLED"}
                       </span>
                     </div>
@@ -701,7 +701,7 @@ export default function SettingsDashboard({ initialSettings, initialCoupons }: S
           <button
             type="submit"
             disabled={isPending}
-            className="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-350 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center gap-1.5 cursor-pointer mt-4"
+            className="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-300 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center gap-1.5 cursor-pointer mt-4"
           >
             {isPending ? (
               <Loader2 size={14} className="animate-spin" />
@@ -792,7 +792,7 @@ export default function SettingsDashboard({ initialSettings, initialCoupons }: S
               <button
                 type="submit"
                 disabled={isCouponPending}
-                className="w-full py-2.5 bg-[#007e6f] hover:bg-[#006357] disabled:bg-slate-350 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer mt-1"
+                className="w-full py-2.5 bg-[#007e6f] hover:bg-[#006357] disabled:bg-slate-300 text-white text-xs font-bold rounded-md shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer mt-1"
               >
                 {isCouponPending ? (
                   <Loader2 size={13} className="animate-spin" />

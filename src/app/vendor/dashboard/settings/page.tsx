@@ -57,11 +57,11 @@ export default async function VendorSettingsPage() {
             </div>
             <div className="grid grid-cols-3">
               <span className="text-slate-400 font-medium">Business Owner:</span>
-              <span className="col-span-2 font-bold text-slate-750">{session!.name}</span>
+              <span className="col-span-2 font-bold text-slate-700">{session!.name}</span>
             </div>
             <div className="grid grid-cols-3">
               <span className="text-slate-400 font-medium">Email Address:</span>
-              <span className="col-span-2 font-semibold text-slate-650">{session!.email}</span>
+              <span className="col-span-2 font-semibold text-slate-600">{session!.email}</span>
             </div>
             <div className="grid grid-cols-3">
               <span className="text-slate-400 font-medium">Description:</span>
